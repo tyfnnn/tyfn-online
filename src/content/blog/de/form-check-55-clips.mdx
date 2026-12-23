@@ -1,0 +1,119 @@
+---
+title: 168 von 182 — wie der Formcheck gelernt hat, echte Menschen zu zählen
+description: In meinen Tests zählte der Formcheck von Kilolift ordentlich. An 55 Videos echter Trainierender fand er nur 103 von 182 Wiederholungen und bei Klimmzügen keine einzige. Was die Demos verschwiegen haben und was die App jetzt lieber nicht mehr beurteilt.
+pubDate: 2026-12-05
+lang: de
+tags:
+  - kilolift
+  - computer-vision
+  - mediapipe
+  - kotlin
+  - testing
+translationKey: form-check-55-clips
+heroImage: /assets/form-check-55-clips-hero.png?v=1
+draft: false
+---
+
+Kilolift kann beim Training zuschauen. Du stellst das Handy hin, die App
+verfolgt deine Gelenke, zählt Wiederholungen und sagt Bescheid, wenn
+etwas an der Technik auffällt. Ein Video wird dabei weder gespeichert
+noch hochgeladen.
+
+Beim [Start der App](/de/blog/kilolift-six-weeks/) hatte ich angekündigt,
+darüber noch einmal zu schreiben. Seit Version 1.1 ist der Formcheck ein
+anderer, und der Weg dahin war lehrreich.
+
+## Erste Runde: saubere Demos
+
+Mitte November habe ich die Auswertung gegen 101 gerenderte Übungsdemos
+laufen lassen, dazu eigene Aufnahmen aus dem Studio und Fotos. In 60 der
+101 Demos stimmte die Zahl der Wiederholungen genau. Nach
+einer Runde Korrekturen waren es 75. Und wo vorher 46 saubere Demos
+trotzdem einen Technikfehler gemeldet bekamen, waren es danach noch 15.
+
+Das ist ein ordentlicher Fortschritt. Nur trainiert niemand wie eine
+gerenderte Demo.
+
+## Zweite Runde: 55 echte Clips
+
+Ende November habe ich 55 Stockvideos echter Menschen beim Training
+zusammengestellt. Gezählt wurde mit bloßem Auge und ohne das Ergebnis der
+App zu kennen. Sonst findet man leicht genau die Zahl, die man erwartet.
+
+In den Clips, die fair zu bewerten waren, also richtige Übung und Körper
+im Bild, stecken 182 Wiederholungen. Die App fand **103**.
+
+Bei Klimmzügen fand sie von 16 keine einzige. Beim Rudern 3 von 15.
+
+## Warum Klimmzüge unsichtbar waren
+
+Der Grund ist fast komisch. Um Fehlmessungen auszusortieren, ignorierte
+die App Arme, die nach oben greifen. Bei den meisten Übungen ist das ein
+gutes Zeichen dafür, dass etwas nicht stimmt. Bei Klimmzügen ist es die
+Übung.
+
+Dazu kam, dass die App zu Beginn den ganzen Körper sehen wollte. Filmt
+man jemanden an der Stange von unten, passen Hände und Füße aber selten
+gemeinsam ins Bild.
+
+Beim Rudern war es ähnlich. Hantelscheiben verdecken die Füße, also kam
+die App gar nicht erst zum Zählen. Und beim einarmigen Rudern folgte sie
+manchmal dem Arm, der sich nur auf der Bank abstützt.
+
+Keiner dieser Fehler wäre in einer Demo aufgefallen. Dort verdeckt keine
+Scheibe einen Fuß, und die Kamera steht immer richtig.
+
+Nach den Korrekturen sind es **168 von 182**.
+
+## Lieber nichts sagen als raten
+
+Zählen ist die eine Hälfte. Heikler ist die andere: jemandem zu sagen,
+dass die Ausführung nicht stimmt.
+
+Hier habe ich vor allem Dinge entfernt. Abhebende Fersen und den runden
+Rücken beurteilt die App nicht mehr. Bei echten Aufnahmen schwankt die
+Messung dort so stark wie das, was sie messen soll. Ein Hinweis auf
+dieser Grundlage wäre geraten.
+
+Für alles Übrige gilt jetzt eine Mindestmenge an Daten. Ein Fehler wird
+nur bewertet, wenn die nötigen Gelenke in mindestens 75 Prozent der
+Wiederholung wirklich zu sehen waren. Vorher reichten ein paar Bilder,
+in denen ein Knie kurz hinter der Hantelscheibe hervorschaute. Was nicht
+beurteilt werden konnte, steht im Ergebnis auch so da.
+
+Bei einem Clip mit Hammercurls im Gegenlicht war das gut zu sehen.
+Zwei saubere Wiederholungen galten als unvollständig, weil das Handgelenk
+im Schatten zwischen Hantel und Hüfte hin und her sprang. Heute sagt die
+App dazu nichts, und das ist die richtige Antwort.
+
+## Was weiterhin nicht geht
+
+Trizepsdrücken am Kabel und Curls am Kabel sehen für das Modell fast
+gleich aus. In den Daten fand sich kein Merkmal, das beide verlässlich
+trennt. Wer die falsche Übung auswählt, bekommt also trotzdem
+Wiederholungen gezählt.
+
+Und 168 von 182 heißt eben auch, dass 14 fehlen. Dazu kommt, dass ich die
+Korrekturen an denselben Clips entwickelt habe, an denen ich messe. Mit
+neuen Videos dürfte die Quote etwas niedriger liegen.
+
+## Neu in 1.1
+
+Nach dem Satz lässt sich das Ganze jetzt noch einmal ansehen, als
+bewegtes Skelett mit Markierungen an den auffälligen Stellen. Auch dafür
+wird kein Video gebraucht. Die App merkt sich nur die Positionen der
+Gelenke und verwirft sie danach wieder.
+
+Außerdem zeigt jede Übung, wie sich ihre Auffälligkeiten in den letzten
+30 Tagen entwickelt haben.
+
+## Fazit
+
+Die wichtigste Verbesserung war keine am Algorithmus. Es war, die Demos
+wegzulegen und 55 Videos von Menschen anzuschauen, die schief stehen,
+schlecht beleuchtet sind und hinter ihren eigenen Hanteln verschwinden.
+
+Der Formcheck ist eine Trainingshilfe und ersetzt weder Trainerin noch
+Arzt. Ausprobieren kannst du ihn in
+[Kilolift](https://apps.apple.com/app/id6825535796), drei Checks pro
+Woche sind kostenlos.

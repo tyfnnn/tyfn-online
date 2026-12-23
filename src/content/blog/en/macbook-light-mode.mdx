@@ -1,0 +1,113 @@
+---
+title: A MacBook that opens as you scroll — and a light mode made of paint
+description: Two days in August that gave the tyfn.online homepage a light mode and an interactive 3D MacBook. On projected DOM surfaces, a hinge in the wrong place, and masks that silently vanish above 2000 pixels.
+pubDate: 2026-08-27
+lang: en
+tags:
+  - astro
+  - three-js
+  - css
+  - animation
+  - design
+translationKey: macbook-light-mode
+heroImage: /assets/macbook-light-mode-hero.png?v=1
+draft: false
+---
+
+Until yesterday, the projects section of this site showed an iPad. It was
+a mockup in HTML and CSS, with a dock, a few apps and a small Snake game.
+Now there's a MacBook. It drifts along behind the text with its lid shut
+while you scroll, lands in its spot and opens up. And you can use the
+desktop on it.
+
+The day before, the homepage got a light mode. Together that was two pull
+requests, the second one with a good 4,500 new lines. Here are the parts
+where it got interesting.
+
+## A light mode that splashes
+
+Switching themes is technically dull: one attribute on the `<html>`
+element, a few CSS variables, done. I wanted it to look like someone was
+throwing paint at the page.
+
+The trick is the order of things. The new theme is active immediately.
+For a moment a veil in the old colour sits on top of it, and holes in the
+shape of paint splats grow into that veil. Each splat is an SVG path,
+randomly rotated, with its own droplets around the edge. Every third one
+starts without a delay and grows especially fast, so the veil never reads
+as one flat block of colour.
+
+I learned two things along the way:
+
+- **Masks that are too big disappear without a word.** Above roughly 2000
+  pixels per side, the renderer dropped the mask layers, and the whole
+  veil with them. So the splats are capped in size.
+- **Randomness never covers everything.** Thin slivers remain between the
+  splats. During the last 18 percent of the animation, the veil therefore
+  fades out as well.
+
+If your system is set to reduce motion, you get the switch without any
+paint on the walls.
+
+## A real screen on a 3D model
+
+The MacBook is a 3D model in three.js. The desktop on it, though, isn't a
+texture. It's regular HTML: a menu bar with clock and battery,
+notification centre, a window listing my projects and posts, seven apps
+in the dock.
+
+To make that line up, the HTML surface is projected onto the display on
+every frame. The four corners of the panel give me a `matrix3d` that
+warps the surface into exactly the right place. I need the inverse of
+that matrix too: it translates the position of your real cursor into
+coordinates on the small screen. That's how the dock icons know how far
+away the pointer is, and can magnify like they do on a real Mac.
+
+The surface itself has a fixed size and only ever gets scaled. A media
+query in there is almost always a mistake, because the screen within the
+screen knows nothing about the browser window. Everything on it is sized
+in container units.
+
+## The hinge was in the middle
+
+My favourite bug was in the model. The lid rotated around its own centre
+instead of around the hinge, so closing it put it right inside the
+chassis.
+
+At runtime, the lid now hangs off a group that sits on the actual hinge
+line. It also lifts by a few millimetres as it closes, because otherwise
+it still ends up slightly inside the case. Nobody notices any of this as
+long as it's right.
+
+The colour is similarly unobtrusive. In dark mode the MacBook is Space
+Black, in light mode it's silver. Recolouring the case isn't enough,
+though. A nearly black laptop on a nearly black page needs light along
+its edges, a silver one doesn't. So the lighting changes with the theme.
+
+## What got left behind in the move
+
+Building this surfaced a few bugs I'd picked up while porting things over
+from the iPad:
+
+- The styles for the app windows had never made it across. All seven
+  windows showed up unstyled.
+- One unclosed `@media` block swallowed every rule after it.
+- The light mode rules still pointed at the iPad's old class names. In the
+  light theme, the heading was simply invisible.
+
+That last one is typical of two big changes in two days. Each was
+finished on its own. Only together were they broken.
+
+After that I only checked against the real build. The dev server served
+me stale CSS more than once that day, and if you test against a stale
+state, you end up fixing things that already work.
+
+## Closing
+
+Does a portfolio need a MacBook flying through the text? No. But it
+should show what I enjoy, and that's exactly this kind of overlap between
+engineering and design. The [404 page](/blog/lost-in-space-404/) came
+from the same corner.
+
+The best way to see it is to try it: open the [homepage](/), scroll down,
+then go back up and switch the theme once.

@@ -1,0 +1,110 @@
+---
+title: Six weeks to the App Store — how Kilolift came together
+description: On 13 October, Kilolift was an empty Kotlin Multiplatform skeleton. On 24 November it was in the store. On offline-first, workouts saved twice, a new name close to the finish, and 33 builds.
+pubDate: 2026-11-25
+lang: en
+tags:
+  - kotlin
+  - kmp
+  - swiftui
+  - offline-first
+  - app-store
+  - kilolift
+translationKey: kilolift-six-weeks
+heroImage: /assets/kilolift-six-weeks-hero.png?v=1
+draft: false
+---
+
+Kilolift has been on the App Store since yesterday: a workout log for the
+gym that records your sets, spots personal records and uses the camera to
+check your form. The first commit is from 13 October, six weeks earlier to
+the day.
+
+A number like that sounds like a sprint. In truth, the pace came mostly
+from a few decisions made in the first week.
+
+## Shared logic, two real interfaces
+
+For Zentrik, now easyNGO, I chose a
+[shared interface](/blog/kmp-migration/) with Compose Multiplatform. Not
+for Kilolift. Here, iOS and Android share all the logic, right up to the
+view models. The interface is SwiftUI on the iPhone and Jetpack Compose on
+Android.
+
+The reason is where the app lives. A workout log also exists outside its
+own screens: a Live Activity on the lock screen, widgets, Apple Health,
+the watch on your wrist. Those are all places that only work well
+natively.
+
+What's shared is everything that has to be right. When does a set count
+as a record? What's the estimated one-rep max? What does the coach
+suggest for the next session? Those rules exist once, in Kotlin, with
+tests.
+
+## There's no signal in the basement
+
+Many gyms are located exactly where reception ends. So I treated offline
+as the normal case.
+
+Every screen reads from a database on the device, and every entry lands
+there first. If an account is connected, the app syncs in the background.
+Without one, it works just the same. If you decide to sign in later, your
+previous workouts come along.
+
+There's a pleasant side effect. A workout log that demands a registration
+before the first set would make for the wrong first encounter.
+
+## Every workout, twice
+
+Nine days after the first commit came the Apple Watch version. With it
+came the kind of bug you get as soon as two devices have to agree on
+something: the workout showed up twice in Apple Health.
+
+The watch gets its starting signal in two ways, once from the system and
+once from the iPhone. The second one hit a recording that was only just
+starting, and reported back "didn't work". The iPhone tried to be helpful
+and recorded the workout itself. Both did their job diligently, and the
+result was two entries.
+
+The fix was to make the second call wait for the first. And to have the
+watch tell the iPhone, verifiably, which workout it saved.
+
+## A new name, three weeks before the end
+
+Until early November the project was simply named after my studio: Vortex
+Fitness. On 2 November it became Kilolift, with a new icon, a K made of
+weight plates.
+
+Everything people can see was renamed. The internal identifiers kept their
+old names. A package name can't be changed once it's published, and every
+rename under the hood is a chance to break something without anyone
+gaining from it.
+
+## Consent doesn't just belong on the device
+
+Workout data can be health data. So before anyone creates an account, the
+app asks for consent, and that consent is stored with the account. You
+have to be able to prove it, after all.
+
+While checking the table for it, I noticed something I'd pass on to
+anyone working with Supabase. The row-level rules reliably prevented
+people from changing or deleting entries. But the default privileges still
+included the right to empty the table as a whole, and that command
+bypasses the row-level rules. Now only reading and inserting are allowed,
+and a test keeps watch.
+
+## Build number 33
+
+I submitted on 23 November, and the app was in the store the day after.
+It's build 33. The 32 before it are the more honest description of those
+six weeks: test on the device, find something, next build.
+
+## Closing
+
+Logging workouts is free. Kilolift Pro unlocks unlimited routines, the
+full history and unlimited form checks, among other things.
+
+Kilolift is on the
+[App Store](https://apps.apple.com/app/id6825535796), with more at
+[kilolift.app](https://kilolift.app). The form check deserves a post of
+its own. The work on it has only just begun.

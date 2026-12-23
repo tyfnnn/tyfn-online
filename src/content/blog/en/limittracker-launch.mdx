@@ -1,0 +1,97 @@
+---
+title: LimitTracker — knowing when your AI limit resets
+description: My new app shows how much of your limits on Claude, ChatGPT, Copilot or Cursor is used up, and whether it will last until the next reset. Why it stayed small, and why it has a tip jar instead of a paywall.
+pubDate: 2026-11-07
+lang: en
+tags:
+  - ios
+  - swiftui
+  - widgets
+  - indie
+  - limittracker
+translationKey: limittracker-launch
+heroImage: /assets/limittracker-launch-hero.png?v=1
+draft: false
+---
+
+If you use AI tools for development, you know the moment: you're in the
+middle of a task and that's it, limit reached. Some limits run over a few
+hours, others over a week or a month, and every provider shows them
+somewhere else.
+
+LimitTracker collects them in one place. The app is now on the App Store,
+and it's small on purpose.
+
+## Three questions, one screen
+
+The app answers exactly three questions:
+
+1. How much have I used?
+2. When does the limit reset?
+3. Will it last until then?
+
+The first two are display work. The third is the reason the app exists.
+"62 percent used" says little on its own. Ten minutes before the reset
+it's nothing to worry about, on the first day of a week it's a problem.
+So LimitTracker compares usage with how much of the window has already
+passed, and warns you when it's going to be tight.
+
+You can connect Claude, ChatGPT and Codex, GitHub Copilot, Cursor and
+OpenRouter, among others, plus the APIs from Anthropic and OpenAI. The
+account with the highest usage is always at the top.
+
+## Ideally, you never open it
+
+An app you have to open for a single number soon stops being opened.
+That's why widgets for the home and lock screen were part of it from the
+start, along with a notification before a limit is reached.
+
+The project also contains a Mac version that lives in the menu bar.
+That's where I work when a limit hits, after all. For now, the iOS app is
+the one in the store.
+
+## The crash in the background
+
+For the widgets to show current values, the app has to refresh in the
+background. In an early version, that's exactly what made it crash.
+
+The cause was a subtlety of Swift. I had registered the function iOS
+calls in the background while the app was starting. That made it inherit
+the rule that it may only run on the main thread. iOS calls it on a
+different one, and in that case Swift would rather terminate the app than
+carry on. In the foreground, none of this was visible.
+
+## A tip jar instead of a paywall
+
+With [Redact](/blog/redact-shipping-week/), I spent a long time refining
+the line between free and paid. Here there isn't one. Every feature is
+free, and anyone who wants to can leave a tip.
+
+The difference is how much work the app takes off someone's hands. Redact
+saves hours of manual labour. LimitTracker saves a few clicks and some
+annoyance. Charging a subscription for that, to people who are trying to
+keep an eye on their many subscriptions, would feel wrong to me.
+
+There's a simple rule for the prompts: the dialog shows up every three
+days at most, and never again after the first tip.
+
+## Credentials stay on the device
+
+The app queries accounts, so it has to handle credentials. They live in
+the Keychain on your device. LimitTracker only talks to the providers you
+connect yourself. There's no server of mine in between, no account and no
+tracking.
+
+It's also the most comfortable solution for me. I don't have to protect
+data I don't have.
+
+## What's still missing
+
+Version 1.0 only speaks English. A German version is high on the list.
+And so far the forecast looks at the average over the entire window. If
+you do nothing for three days and then go flat out for an afternoon, the
+warning arrives later than it should. I'd like to improve that too.
+
+LimitTracker is free on the
+[App Store](https://apps.apple.com/app/id6831115956). If a provider is
+missing, let me know.

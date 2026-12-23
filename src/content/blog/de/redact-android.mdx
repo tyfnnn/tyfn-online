@@ -1,0 +1,127 @@
+---
+title: Redact auf Android — 982 statt 190 Gesichter
+description: Vom ersten Kotlin-Spike im Juli bis zur Version 1.0.0 im Oktober. Über ein Compose-Rewrite, das in einem Merge verloren ging, einen grauen Rand, der vier von fünf Treffern gekostet hat, und einen Play-Store-Eintrag in 52 Sprachen.
+pubDate: 2026-10-10
+lang: de
+tags:
+  - android
+  - kotlin
+  - jetpack-compose
+  - onnx
+  - play-store
+  - redact
+translationKey: redact-android
+heroImage: /assets/redact-android-hero.png?v=1
+draft: false
+---
+
+Redact war von Anfang an eine Apple-App. Im
+[Origin-Post](/de/blog/redact-origin/) habe ich erklärt, warum: Core ML,
+Vision und SwiftUI haben mir vieles abgenommen. Auf Android gibt es
+nichts davon.
+
+Am 22. Juli habe ich trotzdem angefangen. Das erste Ziel war klein: ein
+Foto auswählen, das Erkennungsmodell darüberlaufen lassen, Kästen
+zeichnen. Seit gestern trägt die Android-Fassung die Versionsnummer
+1.0.0. Dazwischen liegen elf Wochen, aus denen ich drei Geschichten
+erzählen möchte.
+
+## Dasselbe Modell, andere Umgebung
+
+Die Gesichtserkennung ist ein YOLOv11m, auf Gesichter spezialisiert. Auf
+iPhone und Mac läuft es über Core ML, auf Android über die ONNX Runtime.
+Alles bleibt auf dem Gerät, das war nicht verhandelbar.
+
+Der Rest wurde ein Nachbau mit anderen Mitteln. Wo die Apple-Fassung
+Vision als zweiten Detektor nutzt, übernimmt auf Android ML Kit. Die
+Logik, die aus einzelnen Treffern eine durchgehende Spur im Video macht,
+habe ich eins zu eins übertragen, samt Tests.
+
+Das hat funktioniert. Es hat nur viel zu wenig gefunden.
+
+## Der graue Rand
+
+Auf einem Foto mit einer großen Menschenmenge, rund 1.900 Gesichter,
+fand die Android-Fassung 190. Die iOS-Fassung deutlich mehr, mit
+demselben Modell.
+
+Es waren zwei Fehler, und einer hat den anderen verdeckt. Der Regler für
+die Erkennungsschwelle tat nichts. Er speicherte den neuen Wert, aber
+niemand stieß danach eine neue Erkennung an. Wer am Regler zog und keine
+Veränderung sah, musste glauben, das Modell könne nicht mehr.
+
+Der eigentliche Grund lag eine Ebene tiefer. Das Modell erwartet ein
+quadratisches Bild mit 640 Pixeln Kantenlänge. Android hielt das
+Seitenverhältnis ein und füllte den Rest mit Grau, wie es im Lehrbuch
+steht. iOS zieht das Bild dagegen auf das volle Quadrat. Bei einem
+normalen 3:2-Foto kam jedes Gesicht auf Android dadurch etwa 1,5-mal
+kleiner beim Modell an. Bei großen Gesichtern ist das egal. Bei einem
+Gesicht in der zwanzigsten Reihe entscheidet es über Treffer oder nicht.
+
+Ohne den grauen Rand waren es **982 statt 190 Treffer**. Dasselbe Foto,
+dasselbe Modell.
+
+## Die verlorene Oberfläche
+
+Anfang August habe ich die Oberfläche komplett auf Jetpack Compose
+umgestellt. Ein paar Tage später war sie wieder weg.
+
+Parallel lief ein zweiter Zweig, der noch auf den alten XML-Layouts
+aufbaute, inhaltlich aber weiter war. Beim Zusammenführen gewann dieser
+Zweig als Ganzes. Compose verschwand, und mit ihm ein bereits
+behobenes Problem mit der ONNX Runtime. Eine Entscheidung gegen
+Compose gab es nie, sie ist beim Lösen eines Merge-Konflikts passiert.
+
+Am 12. August habe ich die Oberfläche ein zweites Mal gebaut. Von den
+213 Texten der ersten Fassung passten noch 76, also musste jeder
+Bildschirm neu verdrahtet werden. Gerettet haben mich die ViewModels:
+1.755 Zeilen, die nichts von der Oberfläche wussten und unverändert
+bleiben konnten.
+
+Meine Lehre daraus ist simpel. Wenn ein Merge-Konflikt ganze
+Verzeichnisse betrifft, schaue ich mir hinterher an, was fehlt, und
+nicht nur, ob es baut.
+
+## Messen statt vermuten
+
+Beim Video kostete die Erkennung 389 Millisekunden pro Frame, fast alles
+davon im Modell. Die naheliegende Idee, einfach mehr Threads zu
+verwenden, stimmt nur halb:
+
+- Voreinstellung: 353 Millisekunden
+- vier Threads: **224 Millisekunden**
+- acht Threads: 503 Millisekunden
+
+Gemessen auf einem Emulator mit vier Kernen. Acht Threads auf vier
+Kernen sind langsamer als gar keine Einstellung. Auch die Idee, Frames
+schon beim Dekodieren zu verkleinern, ist nach der Messung rausgeflogen:
+85 statt 11 Millisekunden bei 1080p.
+
+Eine ähnliche Überraschung gab es beim Verkleinern der App. Der Build
+war grün, die Gesichtserkennung über ML Kit aber tot, weil das Werkzeug
+einen Konstruktor entfernt hatte, der nur indirekt aufgerufen wird.
+Aufgefallen ist das erst, als ich den fertigen Release-Build auf dem
+Emulator gestartet habe.
+
+## 52 Sprachen, zwei davon gepflegt
+
+Im Play Store war der Eintrag Anfang September in genau zwei Sprachen
+gepflegt, Englisch und Deutsch. Alles andere war automatisch übersetzt. Auf Französisch wurde aus der Überschrift „Your privacy“
+dabei „Vos visualités“. Für eine App, deren ganzer Zweck Privatsphäre
+ist, keine Kleinigkeit.
+
+Jetzt gibt es eigene Texte in 52 Sprachen. Grundlage war bewusst der
+Android-Eintrag und nicht die iOS-Beschreibung. Die verspricht Dinge,
+die es auf Android nicht gibt. Ein Skript prüft, dass in jeder Sprache
+dieselben Zahlen stehen.
+
+## Fazit
+
+Das Modell war am Ende der einfachste Teil. Aufwendig war alles, was auf
+der anderen Plattform stillschweigend anders läuft:
+wie ein Bild skaliert wird, wann ein Regler etwas auslöst, wer einen
+Konstruktor aufruft.
+
+Redact für Android gibt es im
+[Play Store](https://play.google.com/store/apps/details?id=de.vortexlabs.redact),
+die Apple-Fassung im [App Store](https://apps.apple.com/app/id6762188914).

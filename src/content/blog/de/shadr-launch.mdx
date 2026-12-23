@@ -1,0 +1,106 @@
+---
+title: „The app crashed after the initial launch“ — Shadr ist im App Store
+description: Shadr zeichnet Fotos, Videos und das Kamerabild mit 57 Shader-Looks neu und lässt sie auf Musik reagieren. Der erste Anlauf im App Store scheiterte an 63 Shadern, die alle gleichzeitig fertig werden wollten.
+pubDate: 2026-12-10
+lang: de
+tags:
+  - kotlin
+  - kmp
+  - metal
+  - opengl-es
+  - shaders
+  - app-review
+  - shadr
+translationKey: shadr-launch
+heroImage: /assets/shadr-launch-hero.png?v=1
+draft: false
+---
+
+Es gibt angenehmere Sätze in einer Antwort von Apple als „The app crashed
+after the initial launch“, die App sei gleich nach dem ersten Start
+abgestürzt.
+
+Seit gestern ist Shadr trotzdem im App Store. Die App nimmt ein Foto, ein
+Video oder das Live-Bild der Kamera und zeichnet es neu: als Glitch,
+Risodruck, Stickerei, bewegte Schrift. 57 Looks sind es zum Start. Und
+wer möchte, lässt Musik an den Reglern drehen.
+
+## Einmal schreiben, zweimal zeichnen
+
+Shadr läuft auf iOS und Android, und beide sprechen auf der
+Grafikkarte verschiedene Sprachen: Metal auf der einen Seite, OpenGL ES
+auf der anderen. Jeden Look doppelt zu schreiben, hätte bedeutet, jeden
+Look doppelt zu pflegen, und irgendwann sähen sie nicht mehr gleich aus.
+
+Deshalb gibt es jeden Shader nur einmal. Ein Skript übersetzt ihn für
+beide Plattformen. Auch die Oberfläche ist gemeinsam, gebaut mit Compose
+Multiplatform. Bei
+[Kilolift](/de/blog/kilolift-six-weeks/) habe ich mich dagegen
+entschieden, hier passt es: Shadr ist eine Leinwand mit Reglern und soll
+überall gleich aussehen.
+
+## Musik am Regler
+
+Einen Song analysiert die App einmal vorab. Heraus kommen Bass, Mitten,
+Höhen, Tempo und Takt für jeden Moment des Stücks. Beim Zeichnen bewegt
+dann zum Beispiel der Bass die Größe und der Beat das Aufblitzen.
+
+Weil diese Werte an der Zeit hängen, sieht der Export genauso aus wie
+die Vorschau. Beim Speichern rechnet die App jedes Bild in Ruhe neu und
+fragt nach, was die Musik an genau dieser Stelle macht. Ton und Bild
+liegen im fertigen Video auf Android rund zehn Millisekunden
+auseinander, auf iOS etwa eine.
+
+## 63 Shader vor dem ersten Bild
+
+Zurück zur Ablehnung. Im Simulator startete die abgelehnte Fassung. Nur
+zeigte sie dort sechs bis acht Sekunden lang nichts als den
+Startbildschirm, und das war die Spur.
+
+Beim ersten Start übersetzte die App alle 63 Shader, und zwar auf dem
+Hauptthread und bevor sie das erste Bild zeigte. Danach merkt sich iOS
+das Ergebnis, weshalb jeder weitere Start schnell ist. Beim Entwickeln
+sieht man fast nur diese weiteren Starts. Bei Apple war die App dagegen
+frisch installiert. Reagiert eine App beim Start zu lange nicht, beendet iOS
+sie. Von außen sieht das aus wie ein Absturz.
+
+Jetzt sind die Shader schon übersetzt, wenn die App ausgeliefert wird.
+Was für den ersten Bildschirm nötig ist, entsteht sofort, der Rest im
+Hintergrund. Das erste Bild kommt nach ein bis zwei Sekunden. Und sollte
+ein Gerät mit einem Shader nicht zurechtkommen, zeigt die App das Bild
+unverändert, statt aufzugeben.
+
+Nebenbei verschwand ein zweites Problem: Nach einem iOS-Update blieb der
+Export manchmal bei null Prozent stehen. Gleiche Ursache, anderer Ort.
+
+## Wenn Gleiches nicht gleich ist
+
+Ein anderer Fehler hat mich zwei Builds gekostet. Die App stürzte ab,
+sobald man mit Mikrofon filmte. Der erste Fix behandelte ein Symptom.
+
+Die Ursache lag in einer unscheinbaren Zeile, die fragt: Kommen diese
+Daten vom Mikrofon oder von der Kamera? Dafür verglich sie zwei Objekte
+auf Identität. Kotlin packt ein Objekt aus der Apple-Welt aber bei jedem
+Zugriff neu ein. Die Antwort war also immer „nicht das Mikrofon“, und
+der Ton landete im Videokanal.
+
+Seitdem fragt die App die Daten selbst, was sie sind.
+
+## Nichts verlässt das Gerät
+
+Personen, Gesichter und Tiefe erkennt Shadr auf dem Gerät. Auf Android
+habe ich vor dem Release gemerkt, dass eine eingebundene Bibliothek von
+sich aus Nutzungsdaten verschicken wollte. Der App fehlt dort jetzt
+schlicht die Berechtigung, ins Internet zu gehen. Sie funktioniert
+trotzdem.
+
+Es gibt kein Konto, keine Werbung, kein Abo und kein Wasserzeichen.
+
+## Fazit
+
+Teste den ersten Start, und zwar wirklich den ersten: App löschen, neu
+installieren, auf einem langsamen Gerät. Alle weiteren Starts sind die,
+die man als Entwickler ständig sieht. Den ersten sehen alle anderen.
+
+Shadr gibt es kostenlos im
+[App Store](https://apps.apple.com/app/id6825495031).

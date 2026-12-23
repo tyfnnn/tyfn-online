@@ -1,0 +1,102 @@
+---
+title: “The app crashed after the initial launch” — Shadr is on the App Store
+description: Shadr redraws photos, videos and the camera feed with 57 shader looks and lets them react to music. Its first attempt at the App Store failed because of 63 shaders that all wanted to be ready at once.
+pubDate: 2026-12-10
+lang: en
+tags:
+  - kotlin
+  - kmp
+  - metal
+  - opengl-es
+  - shaders
+  - app-review
+  - shadr
+translationKey: shadr-launch
+heroImage: /assets/shadr-launch-hero.png?v=1
+draft: false
+---
+
+There are nicer sentences to find in a reply from Apple than "The app
+crashed after the initial launch."
+
+Shadr has been on the App Store since yesterday all the same. The app
+takes a photo, a video or the live camera feed and draws it again: as
+glitch art, risograph print, embroidery, moving type. It launches with 57
+looks. And if you like, music turns the dials.
+
+## Write once, draw twice
+
+Shadr runs on iOS and Android, and the two speak different languages on
+the graphics chip: Metal on one side, OpenGL ES on the other. Writing
+every look twice would have meant maintaining every look twice, and at
+some point they'd stop looking the same.
+
+So each shader exists only once. A script translates it for both
+platforms. The interface is shared too, built with Compose Multiplatform.
+For [Kilolift](/blog/kilolift-six-weeks/) I decided against that. Here it
+fits: Shadr is a canvas with dials, and it should look the same
+everywhere.
+
+## Music on the dials
+
+The app analyses a song once, up front. What comes out is bass, mids,
+highs, tempo and beat for every moment of the track. While drawing, the
+bass might then move the size, and the beat the flash.
+
+Because those values are tied to time, the export looks exactly like the
+preview. When saving, the app takes its time to recalculate every frame,
+and looks up what the music is doing at precisely that point. In the
+finished video, sound and picture are about ten milliseconds apart on
+Android, and about one on iOS.
+
+## 63 shaders before the first frame
+
+Back to the rejection. The rejected version did start in the simulator.
+But for six to eight seconds it showed nothing except the launch screen,
+and that was the clue.
+
+On first launch, the app compiled all 63 shaders, on the main thread and
+before it showed its first frame. iOS remembers the result, so every
+launch after that is fast. During development, those later launches are
+nearly all you see. At Apple, however, the app was freshly installed. If
+an app doesn't respond for too long while starting, iOS terminates it.
+From the outside, that looks like a crash.
+
+Now the shaders are already compiled when the app ships. Whatever the
+first screen needs is created right away, the rest in the background. The
+first picture appears after one to two seconds. And if a device can't cope
+with a shader, the app shows the picture unchanged instead of giving up.
+
+A second problem went away with it: after an iOS update, exports sometimes
+got stuck at zero percent. Same cause, different place.
+
+## When the same thing isn't the same
+
+Another bug cost me two builds. The app crashed as soon as you filmed with
+the microphone on. The first fix treated a symptom.
+
+The cause was in an unassuming line that asks: does this data come from
+the microphone or from the camera? It did so by checking whether two
+objects were identical. But Kotlin wraps an object from Apple's world anew
+every time you access it. So the answer was always "not the microphone",
+and the sound ended up in the video channel.
+
+Since then, the app asks the data itself what it is.
+
+## Nothing leaves the device
+
+Shadr detects people, faces and depth on the device. On Android, I noticed
+before the release that a bundled library wanted to send usage data of its
+own accord. So the app simply doesn't have permission to go online there.
+It works regardless.
+
+There's no account, no ads, no subscription and no watermark.
+
+## Closing
+
+Test the first launch, and I mean the very first: delete the app, install
+it again, on a slow device. All the other launches are the ones you see
+constantly as a developer. The first one is what everybody else sees.
+
+Shadr is free on the
+[App Store](https://apps.apple.com/app/id6825495031).

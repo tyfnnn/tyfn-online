@@ -1,0 +1,115 @@
+---
+title: 168 out of 182 — how the form check learned to count real people
+description: In my tests, Kilolift's form check counted decently. On 55 videos of real people training it found only 103 of 182 reps, and not a single pull-up. What the demos had kept quiet about, and what the app now prefers not to judge.
+pubDate: 2026-12-05
+lang: en
+tags:
+  - kilolift
+  - computer-vision
+  - mediapipe
+  - kotlin
+  - testing
+translationKey: form-check-55-clips
+heroImage: /assets/form-check-55-clips-hero.png?v=1
+draft: false
+---
+
+Kilolift can watch you train. You prop up your phone, the app follows your
+joints, counts reps and tells you when something about your form stands
+out. No video is saved or uploaded.
+
+When the app [launched](/blog/kilolift-six-weeks/), I promised to write
+more about this. As of version 1.1 the form check is a different one, and
+getting there taught me a few things.
+
+## Round one: clean demos
+
+In mid-November I ran the analysis against 101 rendered exercise demos,
+plus my own recordings from the gym and some photos. In 60 of the 101
+demos the rep count was exactly right. After a round of corrections it was
+75. And where 46 clean demos had been flagged for a form fault anyway, it
+was 15 afterwards.
+
+That's decent progress. It's just that nobody trains like a rendered demo.
+
+## Round two: 55 real clips
+
+In late November I put together 55 stock videos of real people training.
+The reps were counted by eye, without knowing what the app had said.
+Otherwise it's easy to find exactly the number you expect.
+
+The clips that were fair to judge, meaning the right exercise with the
+body in view, contain 182 reps. The app found **103**.
+
+Out of 16 pull-ups it found none. For rows, it was 3 of 15.
+
+## Why pull-ups were invisible
+
+The reason is almost funny. To weed out bad measurements, the app ignored
+arms that reach upwards. For most exercises that's a good sign that
+something is off. For pull-ups, it's the exercise.
+
+On top of that, the app wanted to see the whole body at the start. If you
+film someone on a bar from below, though, hands and feet rarely fit in the
+picture together.
+
+Rows were similar. Plates cover the feet, so the app never got as far as
+counting. And with one-arm rows it sometimes followed the arm that's only
+propped on the bench.
+
+None of these bugs would have shown up in a demo. No plate ever hides a
+foot there, and the camera is always in the right place.
+
+After the corrections it's **168 out of 182**.
+
+## Better to say nothing than to guess
+
+Counting is one half. The other is more delicate: telling someone their
+form is off.
+
+Here I mostly removed things. The app no longer judges lifted heels or a
+rounded back. In real footage, the measurement there fluctuates as much as
+the thing it's supposed to measure. Any hint based on that would be a
+guess.
+
+For everything else there's now a minimum amount of data. A fault is only
+judged if the joints it needs were actually visible for at least 75
+percent of the rep. Before, a few frames of a knee peeking out from behind
+a plate were enough. And if something couldn't be judged, the result says
+so.
+
+A clip of hammer curls filmed against the light showed this well. Two
+clean reps were marked as incomplete because the wrist, in shadow, kept
+jumping between the dumbbell and the hip. Today the app says nothing about
+them, and that's the right answer.
+
+## What still doesn't work
+
+Cable pushdowns and cable curls look almost the same to the model. I found
+nothing in the data that reliably separates them. So if you pick the wrong
+exercise, your reps get counted anyway.
+
+And 168 out of 182 also means that 14 are missing. What's more, I
+developed the corrections on the same clips I'm measuring with. On new
+videos, the rate is probably somewhat lower.
+
+## New in 1.1
+
+After a set, you can now watch the whole thing again as a moving skeleton,
+with markers where something stood out. That doesn't need a video either.
+The app only remembers the positions of your joints, and discards them
+afterwards.
+
+Each exercise also shows how its form issues have developed over the last
+30 days.
+
+## Closing
+
+The most important improvement wasn't in the algorithm. It was putting
+the demos aside and watching 55 videos of people who stand crooked, are
+badly lit and vanish behind their own weights.
+
+The form check is a training aid and doesn't replace a coach or a doctor.
+You can try it in
+[Kilolift](https://apps.apple.com/app/id6825535796). Three checks a week
+are free.

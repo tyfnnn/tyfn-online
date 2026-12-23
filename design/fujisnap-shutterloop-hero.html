@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>fujisnap-shutterloop</title>
+  <link rel="stylesheet" href="hero-base.css">
+  <style>
+    :root { --bg:#121216;--ink:#F6F4F2;--dim:#8D8A92;--accent:#FF5A3C }
+    .icon { position: absolute; width: 640px; height: 640px; right: -40px; top: 80px; border-radius: 50%; clip-path: circle(43%); }
+    .old { position: absolute; left: 56px; top: 236px; font-weight: 800; font-size: 84px; letter-spacing: -.035em; color: #5d5a63; }
+    .old::after { content: ''; position: absolute; left: -10px; right: -14px; top: 56%; height: 10px; border-radius: 5px; background: var(--accent); transform: rotate(-2.4deg); }
+    h1 { top: 356px; font-size: 98px; }
+    .st { position: absolute; left: 60px; top: 494px; font: 500 16px/2 var(--mono); color: var(--dim); }
+    .st b { color: var(--accent); } .st b.ok { color: #6fd08c; }
+  </style>
+</head>
+<body>
+  <script>if(location.search.includes('export'))document.documentElement.classList.add('export');</script>
+  <article class="poster">
+    <header class="top"><span><b>№ 16</b> — APP REVIEW · 5.2.1</span><span>June → December</span></header>
+    <img class="icon" src="img/shutterloop-icon.svg" alt="">
+    <div class="old">FujiSnap</div>
+    <h1>Shutter<em>loop</em></h1>
+    <div class="st"><b>✕</b> June &nbsp; <b>✕</b> September &nbsp; <b class="ok">✓</b> December</div>
+    <footer class="bottom"><span>tyfn<i>/</i>online</span><span>one word, six months</span></footer>
+  </article>
+</body>
+</html>

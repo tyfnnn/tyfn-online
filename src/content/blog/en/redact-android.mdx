@@ -1,0 +1,120 @@
+---
+title: Redact on Android — 982 faces instead of 190
+description: From the first Kotlin spike in July to version 1.0.0 in October. On a Compose rewrite that got lost in a merge, a grey border that cost four out of five detections, and a Play Store listing in 52 languages.
+pubDate: 2026-10-10
+lang: en
+tags:
+  - android
+  - kotlin
+  - jetpack-compose
+  - onnx
+  - play-store
+  - redact
+translationKey: redact-android
+heroImage: /assets/redact-android-hero.png?v=1
+draft: false
+---
+
+Redact started life as an Apple app. The
+[origin post](/blog/redact-origin/) explains why: Core ML, Vision and
+SwiftUI took a lot of work off my hands. Android has none of them.
+
+On 22 July I started anyway. The first goal was small: pick a photo, run
+the detection model over it, draw some boxes. As of yesterday, the
+Android version carries the number 1.0.0. In between are eleven weeks,
+and three stories from them are worth telling.
+
+## Same model, different surroundings
+
+Face detection is a YOLOv11m specialised in faces. On iPhone and Mac it
+runs through Core ML, on Android through ONNX Runtime. Everything stays
+on the device. That part was never up for discussion.
+
+The rest became a rebuild with different tools. Where the Apple version
+uses Vision as a second detector, ML Kit does the job on Android. The
+logic that turns individual detections into a continuous track through a
+video was ported one to one, tests included.
+
+It worked. It just found far too little.
+
+## The grey border
+
+On one photo of a large crowd, around 1,900 faces, the Android version
+found 190. The iOS version found many more, using the same model.
+
+There were two bugs, and one was hiding the other. The slider for the
+detection threshold did nothing. It saved the new value, but nothing
+triggered another detection run. Anyone who dragged it and saw no change
+had to conclude that this was the best the model could do.
+
+The real reason was one level deeper. The model expects a square image,
+640 pixels on each side. Android preserved the aspect ratio and filled
+the remainder with grey, just like the textbook says. iOS stretches the
+image across the full square. With an ordinary 3:2 photo, every face
+therefore reached the model about 1.5 times smaller on Android. For large
+faces that doesn't matter. For a face in the twentieth row, it decides
+whether it's found at all.
+
+Without the grey border it was **982 detections instead of 190**. Same
+photo, same model.
+
+## The interface that went missing
+
+In early August I moved the entire UI to Jetpack Compose. A few days
+later it was gone.
+
+A second branch had been running in parallel. It was still built on the
+old XML layouts, but was further along in features. When the two came
+together, that branch won wholesale. Compose disappeared, along with a
+fix for a problem in ONNX Runtime. Nobody ever decided against Compose.
+It simply happened while resolving a merge conflict.
+
+On 12 August I built the UI a second time. Of the 213 strings in the
+first version, only 76 still fit, so every screen had to be wired up
+again. What saved me were the view models: 1,755 lines that knew nothing
+about the interface and could stay exactly as they were.
+
+The lesson is simple. When a merge conflict touches whole directories, I
+now check what's missing afterwards, and not only whether it builds.
+
+## Measuring instead of guessing
+
+In video, detection took 389 milliseconds per frame, almost all of it
+inside the model. The obvious idea of throwing more threads at it is only
+half right:
+
+- default setting: 353 milliseconds
+- four threads: **224 milliseconds**
+- eight threads: 503 milliseconds
+
+That was on an emulator with four cores. Eight threads on four cores are
+slower than not configuring anything. Another idea, scaling frames down
+while decoding them, was thrown out after measuring it: 85 milliseconds
+instead of 11 at 1080p.
+
+Shrinking the app brought a similar surprise. The build was green, but
+face detection through ML Kit was dead, because the tool had removed a
+constructor that's only ever called indirectly. I only noticed when I ran
+the finished release build on the emulator.
+
+## 52 languages, two of them maintained
+
+In early September the Play Store listing was maintained in exactly two
+languages, English and German. Everything else was machine-translated. In
+French, the heading "Your privacy" had turned into "Vos visualités". For
+an app whose whole point is privacy, that's not a small thing.
+
+There are now dedicated texts in 52 languages. I deliberately started
+from the Android listing and not from the iOS description, which promises
+things that don't exist on Android. A script checks that the numbers are
+the same in every language.
+
+## Closing
+
+In the end, the model was the easiest part. The effort went into
+everything the other platform quietly does differently: how an image gets
+scaled, when a slider triggers something, who calls a constructor.
+
+Redact for Android is on the
+[Play Store](https://play.google.com/store/apps/details?id=de.vortexlabs.redact),
+the Apple version on the [App Store](https://apps.apple.com/app/id6762188914).

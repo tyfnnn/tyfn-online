@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>shadr-launch</title>
+  <link rel="stylesheet" href="hero-base.css">
+  <style>
+    :root { --bg:#0A0B08;--ink:#F6FBE9;--dim:#93998A;--accent:#C6FF3A }
+    .m { position: absolute; width: 1240px; left: 330px; top: -220px; }
+    .poster::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #0A0B08 44%, rgba(10,11,8,.8) 56%, transparent 70%), linear-gradient(0deg, #0A0B08 3%, transparent 22%), linear-gradient(180deg, #0A0B08 3%, transparent 20%); }
+    h1 { top: 252px; font-size: 104px; }
+    .c { position: absolute; left: 60px; top: 496px; z-index: 5; font: 500 16px var(--mono); color: var(--dim); }
+  </style>
+</head>
+<body>
+  <script>if(location.search.includes('export'))document.documentElement.classList.add('export');</script>
+  <article class="poster">
+    <header class="top"><span><b>№ 18</b> — SHADR</span><span>Metal · OpenGL ES</span></header>
+    <img class="m" src="img/shadr-mark.svg" alt="">
+    <h1>63 shaders.<br><em>One frame.</em></h1>
+    <p class="c">“The app crashed after the initial launch.”</p>
+    <footer class="bottom"><span>tyfn<i>/</i>online</span><span>57 looks, one source</span></footer>
+  </article>
+</body>
+</html>
