@@ -3,6 +3,7 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import { useTranslations, type Lang } from '../../i18n/t';
 import PortfolioNav from './PortfolioNav.astro';
 import CrossLinkCard from './CrossLinkCard.astro';
+import MoreApps from './MoreApps.astro';
 
 interface Props {
   lang: Lang;
@@ -116,6 +117,8 @@ const blogHref = getRelativeLocaleUrl(lang, '/blog/');
         </div>
       </a>
     </div>
+
+    <MoreApps lang={lang} />
 
     <CrossLinkCard
       href={blogHref}
