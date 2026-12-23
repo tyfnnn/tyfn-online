@@ -6,6 +6,8 @@ import {
   type BlogEntry,
   formatDate,
   formatReadingTime,
+  heroSrcset,
+  heroVariant,
   postPathname,
 } from '../../lib/blog';
 
@@ -54,9 +56,11 @@ const pathname = postPathname(entry);
     {entry.data.heroImage && (
       <img
         class="blog-hero-image"
-        src={entry.data.heroImage}
+        src={heroVariant(entry.data.heroImage, 1200)}
+        srcset={heroSrcset(entry.data.heroImage)}
+        sizes="(max-width: 800px) 92vw, 760px"
         alt={entry.data.title}
-        loading="lazy"
+        fetchpriority="high"
       />
     )}
 

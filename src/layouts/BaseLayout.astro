@@ -67,12 +67,13 @@ const otherLocaleUrl = getRelativeLocaleUrl(otherLocale, pathname);
     jsonLd={jsonLd}
   />
 
-  <link rel="dns-prefetch" href="https://use.typekit.net" />
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/aileron-bold.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/aileron-thin.woff2" crossorigin />
   <link
     rel="preload"
     as="image"
-    href="/assets/tyfn-ilkr-profile-500w.jpeg"
-    imagesrcset="/assets/tyfn-ilkr-profile-500w.jpeg 500w, /assets/tyfn-ilkr-profile-700w.jpeg 724w"
+    href="/assets/tyfn-ilkr-profile-500w.webp"
+    imagesrcset="/assets/tyfn-ilkr-profile-500w.webp 500w, /assets/tyfn-ilkr-profile-700w.webp 724w"
     imagesizes="(max-width: 767px) 35vw, (max-width: 991px) 21vw, 18vw"
     fetchpriority="high"
   />
@@ -88,7 +89,7 @@ const otherLocaleUrl = getRelativeLocaleUrl(otherLocale, pathname);
     href={getRelativeLocaleUrl(lang, '/rss.xml')}
   />
 
-  <link href="/style.css" rel="stylesheet" type="text/css" />
+  <link href="/style.css?v=2" rel="stylesheet" type="text/css" />
   <link href="/assets/t-icon.png" rel="shortcut icon" type="image/x-icon" />
   <link href="/assets/tyfn-code&design-Logo.png" rel="apple-touch-icon" />
 
