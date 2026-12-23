@@ -140,7 +140,7 @@ Everything in `public/` is served at the same URL path:
 
 - `public/style.css` — the Webflow-generated stylesheet (from the export; the three Aileron weights in use were pointed at self-hosted WOFF2 subsets in `public/assets/fonts/`). Bump the `?v=` in `BaseLayout.astro` when it changes
 - `public/javascript/` — jQuery, `webflow.*.js`, GSAP, ScrollTrigger, SplitType, Lenis. Filenames must stay stable because `BaseLayout.astro` references them by exact name, including the integrity hash on jQuery.
-- `public/assets/` — images, SVGs, Lottie JSON animations, and the hero video (`screen-record.mp4` + `.webm` fallback)
+- `public/assets/` — images, SVGs and Lottie JSON animations
 - `public/models/macbook-ultra.glb` — the meshopt-compressed MacBook used by `MacBookDock.astro` (the only reason `three` is a runtime dependency)
 - `public/assets/<slug>-hero.png` — full-size blog heroes (2400px). Never use them directly in a page: `src/pages/assets/hero/[file].webp.ts` renders small WebPs at build time, linked through `heroVariant()` / `heroSrcset()` in `src/lib/blog.ts`. RSS and Open Graph keep the original.
 - `/assets/*` and `/models/*` are served as immutable for a year, so a changed file needs a new name or a new `?v=`
