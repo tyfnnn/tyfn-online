@@ -1,0 +1,101 @@
+---
+title: LimitTracker — wissen, wann das KI-Limit wieder frei ist
+description: Meine neue App zeigt, wie viel von den Limits bei Claude, ChatGPT, Copilot oder Cursor schon verbraucht ist und ob es bis zum nächsten Reset reicht. Warum sie klein geblieben ist und statt einer Paywall eine Trinkgeldkasse hat.
+pubDate: 2026-11-07
+lang: de
+tags:
+  - ios
+  - swiftui
+  - widgets
+  - indie
+  - limittracker
+translationKey: limittracker-launch
+heroImage: /assets/limittracker-launch-hero.png?v=1
+draft: false
+---
+
+Wer beim Entwickeln KI-Werkzeuge nutzt, kennt den Moment: Mitten in
+einer Aufgabe ist Schluss, das Limit ist erreicht. Manche Limits laufen
+über ein paar Stunden, andere über die Woche oder den Monat, und jeder
+Anbieter zeigt sie an einer anderen Stelle.
+
+LimitTracker sammelt das an einem Ort. Die App ist jetzt im App Store,
+und sie ist mit Absicht klein geblieben.
+
+## Drei Fragen, ein Bildschirm
+
+Die App beantwortet genau drei Fragen:
+
+1. Wie viel habe ich verbraucht?
+2. Wann wird das Limit zurückgesetzt?
+3. Reicht es bis dahin?
+
+Die ersten beiden sind Anzeige. Die dritte ist der Grund, warum es die
+App gibt. „62 Prozent verbraucht“ sagt für sich genommen wenig. Zehn
+Minuten vor dem Reset ist das entspannt, am ersten Tag einer Woche ein
+Problem. LimitTracker vergleicht deshalb den Verbrauch mit der Zeit, die
+im jeweiligen Fenster schon vergangen ist, und warnt, wenn es vorher eng
+wird.
+
+Verbinden lassen sich unter anderem Claude, ChatGPT und Codex, GitHub
+Copilot, Cursor und OpenRouter, dazu die APIs von Anthropic und OpenAI.
+Das Konto mit dem höchsten Verbrauch steht immer oben.
+
+## Am besten, man öffnet sie nicht
+
+Eine App, die man für eine einzige Zahl öffnen muss, wird bald nicht
+mehr geöffnet. Darum gehören Widgets für Home- und Sperrbildschirm von
+Anfang an dazu, genauso wie eine Mitteilung, bevor ein Limit erreicht
+ist.
+
+Das Projekt enthält auch eine Fassung für den Mac, die in der Menüleiste
+sitzt. Dort arbeite ich schließlich, wenn mich das Limit trifft. Im
+Store ist zunächst die iOS-App.
+
+## Der Absturz im Hintergrund
+
+Damit die Widgets aktuelle Werte zeigen, muss die App im Hintergrund
+aktualisieren. Genau das ließ sie in einer frühen Fassung abstürzen.
+
+Die Ursache war eine Feinheit von Swift. Die Funktion, die iOS im
+Hintergrund aufruft, hatte ich beim Start der App registriert. Dadurch
+erbte sie die Regel, nur auf dem Hauptthread laufen zu dürfen. iOS ruft
+sie aber auf einem anderen Thread auf, und Swift beendet die App in dem
+Fall lieber, als weiterzumachen. Im Vordergrund war davon nichts zu
+sehen.
+
+## Trinkgeld statt Paywall
+
+Bei [Redact](/de/blog/redact-shipping-week/) habe ich lange an der
+Grenze zwischen kostenlos und bezahlt gefeilt. Hier gibt es keine. Alle
+Funktionen sind frei, und wer mag, gibt ein Trinkgeld.
+
+Der Unterschied liegt im Aufwand, den die App jemandem abnimmt. Redact
+spart Stunden an Handarbeit. LimitTracker spart ein paar Klicks und
+etwas Ärger. Dafür ein Abo zu verlangen, ausgerechnet von Leuten, die
+gerade ihre vielen Abos im Blick behalten wollen, käme mir falsch vor.
+
+Für die Hinweise darauf gilt eine einfache Regel: Der Dialog kommt
+höchstens alle drei Tage, und nach dem ersten Trinkgeld nie wieder.
+
+## Zugangsdaten bleiben auf dem Gerät
+
+Die App fragt Konten ab, also muss sie mit Zugangsdaten umgehen. Die
+liegen in der Keychain auf dem Gerät. LimitTracker spricht nur mit den
+Anbietern, die du selbst verbindest. Es gibt keinen Server von mir
+dazwischen, kein Konto und kein Tracking.
+
+Das ist auch die bequemste Lösung für mich. Daten, die ich nicht habe,
+muss ich nicht schützen.
+
+## Was noch fehlt
+
+Version 1.0 spricht nur Englisch, eine deutsche Fassung steht oben auf
+der Liste. Die Prognose schaut bisher auf den Durchschnitt des ganzen
+Zeitfensters. Wer drei Tage nichts macht und dann einen Nachmittag lang
+Vollgas gibt, bekommt die Warnung später als nötig. Auch das möchte ich
+verbessern.
+
+LimitTracker gibt es kostenlos im
+[App Store](https://apps.apple.com/app/id6831115956). Wenn dir ein
+Anbieter fehlt, schreib mir.

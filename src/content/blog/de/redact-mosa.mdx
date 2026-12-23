@@ -1,0 +1,107 @@
+---
+title: Mosa zieht ein — Redact 2.0 und ein Maskottchen aus Pixeln
+description: Redact 2.0 ist im App Store. Mit dabei ist Mosa, eine Figur aus genau den Kacheln, mit denen die App Gesichter verdeckt. Wie aus einer leeren Platzhalterdatei ein Maskottchen mit zwölf Posen wurde.
+pubDate: 2026-11-01
+lang: de
+tags:
+  - redact
+  - rive
+  - animation
+  - swiftui
+  - design
+translationKey: redact-mosa
+heroImage: /assets/redact-mosa-hero.png?v=1
+draft: false
+---
+
+Seit gestern ist Redact 2.0 für iPhone und iPad im App Store. Neu sind
+ein überarbeitetes Tracking im Video, eine Live-Ansicht während der
+Erkennung und ein neu gestalteter Weg, mir Feedback zu schicken. Am
+meisten fällt aber jemand anderes auf: Mosa.
+
+Mosa ist das Maskottchen der App. Die Figur besteht aus abgerundeten
+terrakottafarbenen Kacheln, also aus genau dem, was Redact über
+Gesichter legt. Mosa ist damit der Effekt selbst, nur mit Armen und
+Beinen.
+
+## Warum eine Datenschutz-App eine Figur bekommt
+
+Redact hat viele Momente, in denen man wartet oder in denen nichts zu
+sehen ist. Ein leerer Tab. Ein Video, das gerade durchsucht wird. Ein
+Export. Bisher stand dort ein statisches Logo oder ein graues Symbol.
+
+An genau diesen Stellen sitzt jetzt Mosa. Mit der Lupe während der
+Suche, mit Klemmbrett, wenn sie fertig ist, mit einem Schulterzucken,
+wenn kein Gesicht gefunden wurde. Beim Export hält Mosa sich ein Mosaik
+vors eigene Gesicht. Und nach einem fertigen Export gibt es Konfetti.
+
+Jede Pose gehört zu einer Situation in der App. Das war mir wichtiger
+als möglichst viele Animationen.
+
+## Null Byte Maskottchen
+
+Der erste Einbau war Anfang September. Zu diesem Zeitpunkt war die
+Animationsdatei exakt null Byte groß. Der Code stand, die Plätze in
+der App auch, die Figur fehlte noch.
+
+Das klingt nach falscher Reihenfolge, hat aber etwas Nützliches
+erzwungen: Die App musste ohne Mosa funktionieren. Bevor irgendein
+Bildschirm die Figur zeigt, prüft die App einmal, ob die Datei da ist
+und alles enthält, was sie braucht. Fehlt etwas, erscheint das alte
+Symbol.
+
+Das ist auch später Gold wert. Die Rive-Bibliothek, mit der die
+Animationen laufen, bricht hart ab, wenn eine Szene plötzlich anders
+heißt. Ohne die Prüfung würde eine umbenannte Animation die ganze App
+zum Absturz bringen.
+
+## Ein Maskottchen aus einem Skript
+
+Die endgültige Figur ist Ende Oktober entstanden, und zwar nicht in einem
+Zeichenprogramm. Ein Python-Skript erzeugt alles: den Körper aus
+Kacheln, die Requisiten, die zwölf Posen und die Übergänge zwischen
+ihnen. Ein Wechsel dauert 220 Millisekunden. Beim ersten Auftritt setzt
+sich Mosa Kachel für Kachel zusammen.
+
+Für eine Figur aus Quadraten passt das gut. Will ich eine Lupe größer
+haben, ändere ich eine Zahl und baue neu. Auch die zweite Variante für
+den Dark Mode fällt dabei ab. Sie hellt Funken und Requisiten auf, damit
+sie auf dunklem Grund lesbar bleiben.
+
+## Beinahe wieder verschwunden
+
+Kurz vor dem Release war Mosa aus dem Onboarding verschwunden. Ich hatte parallel zwei Fassungen davon gebaut: eine mit einem
+Vorher-Nachher-Bild und eine, in der Mosa von Seite zu Seite rennt. Beim
+Zusammenführen hat die erste die zweite ersetzt.
+
+Wer den Beitrag über
+[Redact auf Android](/de/blog/redact-android/) gelesen hat, kennt das
+Muster. Am 27. Oktober habe ich das Onboarding mit Mosa zurückgeholt,
+vier Tage später war die Version im Store.
+
+## Was sonst noch in 2.0 steckt
+
+**Live-Scan.** Während Redact ein Video durchsucht, siehst du das
+aktuelle Bild mit den gefundenen Gesichtern und eine Schätzung, wie lange
+es noch dauert.
+
+**Import und Export mit echtem Fortschritt.** Der Export zeigt an einem
+Standbild, wie aus dem Original die verdeckte Fassung wird.
+
+**Neuerungen zum Ansehen.** Nach einem Update zeigt die App kurz, was
+sich geändert hat, mit kleinen Bildschirmaufnahmen. Den Bildschirm gibt
+es seit 1.4, in 2.0 stellt sich dort zuerst Mosa vor. Wer
+Redact neu installiert, sieht das nicht. Ein Änderungsprotokoll sagt
+niemandem etwas, der die App noch nie benutzt hat.
+
+Alles davon gibt es in acht Sprachen. Und wer in den Systemeinstellungen
+„Bewegung reduzieren“ aktiviert hat, bekommt ruhige Standbilder.
+
+## Fazit
+
+Ein Maskottchen macht keine Erkennung besser. Es ändert, wie sich das
+Warten anfühlt, und davon gibt es in einer App, die Videos Bild für Bild
+durchsucht, nun einmal einiges.
+
+Redact 2.0 findest du im
+[App Store](https://apps.apple.com/app/id6762188914).

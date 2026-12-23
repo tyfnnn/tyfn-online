@@ -1,0 +1,115 @@
+---
+title: Sechs Wochen bis in den App Store — wie Kilolift entstanden ist
+description: Am 13. Oktober war Kilolift ein leeres Kotlin-Multiplatform-Gerüst, am 24. November stand die App im Store. Über Offline-first, doppelt gespeicherte Workouts, einen neuen Namen kurz vor Schluss und 33 Builds.
+pubDate: 2026-11-25
+lang: de
+tags:
+  - kotlin
+  - kmp
+  - swiftui
+  - offline-first
+  - app-store
+  - kilolift
+translationKey: kilolift-six-weeks
+heroImage: /assets/kilolift-six-weeks-hero.png?v=1
+draft: false
+---
+
+Seit gestern ist Kilolift im App Store: ein Trainingstagebuch fürs
+Fitnessstudio, das Sätze mitschreibt, Rekorde erkennt und per Kamera die
+Ausführung prüft. Der erste Commit ist vom 13. Oktober, sechs Wochen
+vorher auf den Tag genau.
+
+So eine Zahl klingt nach Sprint. Tatsächlich lag das Tempo vor allem an
+ein paar Entscheidungen aus der ersten Woche.
+
+## Geteilte Logik, zwei echte Oberflächen
+
+Bei Zentrik, heute easyNGO, habe ich mich für eine
+[gemeinsame Oberfläche](/de/blog/kmp-migration/) mit Compose
+Multiplatform entschieden. Bei Kilolift nicht. Hier teilen sich iOS und
+Android die gesamte Logik bis hinauf zu den ViewModels. Die Oberfläche
+ist auf dem iPhone SwiftUI und auf Android Jetpack Compose.
+
+Der Grund ist das Umfeld der App. Ein Trainingstagebuch lebt auch
+außerhalb seiner Bildschirme: Live-Aktivität auf dem Sperrbildschirm,
+Widgets, Apple Health, die Uhr am Handgelenk. Das sind alles Orte, die
+nur nativ gut funktionieren.
+
+Geteilt ist dafür alles, was richtig sein muss. Wann ist ein Satz ein
+Rekord? Wie hoch ist das geschätzte Maximalgewicht? Was schlägt der
+Coach für das nächste Training vor? Diese Regeln gibt es einmal, in
+Kotlin, mit Tests.
+
+## Im Keller gibt es kein Netz
+
+Viele Studios liegen dort, wo der Empfang endet. Offline war deshalb der
+Normalfall, von dem ich ausgegangen bin.
+
+Jeder Bildschirm liest aus einer Datenbank auf dem Gerät, und jede
+Eingabe landet zuerst dort. Ist ein Konto verbunden, gleicht die App im
+Hintergrund ab. Ohne Konto funktioniert sie genauso. Wer sich später
+doch anmeldet, nimmt seine bisherigen Trainings mit.
+
+Das hat einen angenehmen Nebeneffekt. Ein Trainingstagebuch, das vor dem
+ersten Satz eine Registrierung verlangt, wäre die falsche erste
+Begegnung.
+
+## Jedes Workout zweimal
+
+Neun Tage nach dem ersten Commit kam die Fassung für die Apple Watch. Und
+mit ihr ein Fehler, wie er entsteht, sobald zwei Geräte sich einig sein
+müssen: Das Training stand doppelt in Apple Health.
+
+Die Uhr bekommt den Startschuss auf zwei Wegen, einmal vom System und
+einmal vom iPhone. Der zweite traf auf eine Aufzeichnung, die gerade erst
+anlief, und meldete deshalb „hat nicht geklappt“. Das iPhone wollte
+hilfsbereit sein und zeichnete selbst auf. Beide machten ihre Arbeit
+gewissenhaft, und am Ende gab es zwei Einträge.
+
+Die Lösung war, dass der zweite Aufruf auf den ersten wartet. Und dass
+die Uhr dem iPhone nachweislich mitteilt, welches Training sie
+gespeichert hat.
+
+## Ein neuer Name, drei Wochen vor Schluss
+
+Bis Anfang November hieß das Projekt schlicht nach meinem Studio, Vortex
+Fitness. Am 2. November wurde daraus Kilolift, mit neuem Icon: ein K aus
+Hantelscheiben.
+
+Umbenannt ist alles, was Menschen sehen. Die internen Kennungen heißen
+weiter wie vorher. Ein Paketname lässt sich nach der Veröffentlichung
+nicht mehr ändern, und jede Umbenennung unter der Haube ist eine
+Gelegenheit, etwas kaputtzumachen, ohne dass jemand etwas davon hat.
+
+## Einwilligung gehört nicht nur aufs Gerät
+
+Trainingsdaten können Gesundheitsdaten sein. Bevor jemand ein Konto
+anlegt, fragt die App deshalb nach der Einwilligung, und diese wird im
+Konto gespeichert. Man muss sie schließlich auch nachweisen können.
+
+Beim Prüfen der Tabelle dafür fiel mir etwas auf, das ich jedem
+weitergeben möchte, der mit Supabase arbeitet. Die Zeilenregeln
+verhinderten zuverlässig, dass jemand Einträge ändert oder löscht. Das
+Recht, die Tabelle als Ganzes zu leeren, war aber durch die
+Voreinstellungen noch vergeben, und dieser Befehl umgeht die
+Zeilenregeln. Jetzt sind nur noch Lesen und Anlegen erlaubt, und ein
+Test passt darauf auf.
+
+## Der Build Nummer 33
+
+Eingereicht habe ich am 23. November, am Tag darauf war die App im
+Store. Es ist Build 33. Die 32 davor sind die ehrlichere
+Beschreibung dieser sechs Wochen: Testen auf dem Gerät, etwas finden,
+nächster Build.
+
+## Fazit
+
+Trainings mitzuschreiben ist kostenlos. Kilolift Pro schaltet unter
+anderem unbegrenzte Routinen, den vollen Verlauf und unbegrenzte
+Formchecks frei.
+
+Kilolift gibt es im
+[App Store](https://apps.apple.com/app/id6825535796), mehr dazu auf
+[kilolift.app](https://kilolift.app). Über den Formcheck schreibe ich
+noch einmal eigens. Da ist die Arbeit gerade erst losgegangen.

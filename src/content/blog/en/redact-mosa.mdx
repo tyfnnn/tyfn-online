@@ -1,0 +1,103 @@
+---
+title: Mosa moves in — Redact 2.0 and a mascot made of pixels
+description: Redact 2.0 is on the App Store. It brings Mosa, a character made of the very tiles the app uses to cover faces. How an empty placeholder file became a mascot with twelve poses.
+pubDate: 2026-11-01
+lang: en
+tags:
+  - redact
+  - rive
+  - animation
+  - swiftui
+  - design
+translationKey: redact-mosa
+heroImage: /assets/redact-mosa-hero.png?v=1
+draft: false
+---
+
+Redact 2.0 for iPhone and iPad has been on the App Store since yesterday.
+It has reworked tracking in videos, a live view during detection and a
+redesigned way to send me feedback. But what stands out most is someone
+else: Mosa.
+
+Mosa is the app's mascot. The character is made of rounded terracotta
+tiles, which is exactly what Redact puts over faces. Mosa is the effect
+itself, just with arms and legs.
+
+## Why a privacy app gets a character
+
+Redact has plenty of moments where you wait, or where there's nothing to
+see. An empty tab. A video being searched. An export. Until now, those
+spots held a static logo or a grey symbol.
+
+Now Mosa sits there. With a magnifying glass during the search, with a
+clipboard when it's done, with a shrug when no face was found. During an
+export, Mosa holds a mosaic over their own face. And a finished export
+gets confetti.
+
+Every pose belongs to a situation in the app. That mattered more to me
+than having as many animations as possible.
+
+## Zero bytes of mascot
+
+The first integration was in early September. At that point the
+animation file was exactly zero bytes long. The code was there, the
+places in the app were there, the character wasn't.
+
+That sounds like the wrong order, but it forced something useful: the app
+had to work without Mosa. Before any screen shows the character, the app
+checks once whether the file exists and contains everything it needs. If
+something is missing, the old symbol appears.
+
+That keeps paying off. Rive, the library running the animations, fails
+hard when a scene suddenly has a different name. Without the check, a
+renamed animation would take down the whole app.
+
+## A mascot from a script
+
+The final character came together in late October, and not in a drawing
+tool. A Python script generates everything: the body made of tiles, the
+props, the twelve poses and the transitions between them. A change of
+pose takes 220 milliseconds. On first appearance, Mosa assembles tile by
+tile.
+
+That suits a character made of squares. If I want a bigger magnifying
+glass, I change a number and rebuild. The second variant for dark mode
+falls out of it as well. It brightens sparks and props so they stay
+readable on a dark background.
+
+## Almost gone again
+
+Shortly before the release, Mosa vanished from the onboarding. I had
+built two versions of it in parallel: one with a before-and-after image,
+and one where Mosa runs from page to page. When they were merged, the
+first replaced the second.
+
+If you've read the post about
+[Redact on Android](/blog/redact-android/), you know the pattern. On 27
+October I brought the onboarding with Mosa back, and four days later the
+version was in the store.
+
+## What else is in 2.0
+
+**Live scan.** While Redact searches a video, you see the current frame
+with the faces it found and an estimate of how much longer it will take.
+
+**Import and export with real progress.** The export uses a still frame
+to show the original turning into the covered version.
+
+**What's new, as something to watch.** After an update, the app briefly
+shows what changed, using small screen recordings. That screen has
+existed since 1.4, and in 2.0 it's Mosa who gets introduced first. People
+installing Redact for the first time don't see it. A changelog means
+nothing to someone who has never used the app.
+
+All of it comes in eight languages. And if you've turned on Reduce Motion
+in the system settings, you get calm still images.
+
+## Closing
+
+A mascot doesn't improve detection. It changes how waiting feels, and an
+app that searches videos frame by frame has a fair amount of that.
+
+Redact 2.0 is on the
+[App Store](https://apps.apple.com/app/id6762188914).

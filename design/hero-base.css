@@ -1,0 +1,16 @@
+/* Shared frame for the 1200×800 blog posters. Open a hero with ?export for a
+   chromeless render, e.g.
+   chrome --headless --force-device-scale-factor=2 --window-size=1200,800 --screenshot=out.png "file://…/x-hero.html?export" */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --sans: 'Manrope', system-ui, sans-serif; --mono: 'JetBrains Mono', Menlo, monospace; }
+body { background: #08080a; font-family: var(--sans); color: var(--ink); padding: 24px; }
+html.export body { padding: 0; }
+.poster { position: relative; width: 1200px; height: 800px; overflow: hidden; background: var(--bg); }
+.top, .bottom { position: absolute; left: 56px; right: 56px; display: flex; justify-content: space-between; font: 500 13px var(--mono); letter-spacing: .06em; color: var(--dim); z-index: 9; }
+.top { top: 44px; text-transform: uppercase; }
+.bottom { bottom: 44px; }
+.top b, .bottom i { color: var(--accent); font-style: normal; font-weight: 700; }
+.bottom span:first-child { color: var(--ink); }
+h1 { position: absolute; left: 56px; font-weight: 800; font-size: 84px; line-height: .98; letter-spacing: -.035em; z-index: 5; }
+h1 em { font-style: normal; color: var(--accent); }

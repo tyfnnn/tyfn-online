@@ -1,0 +1,116 @@
+---
+title: Ein MacBook, das beim Scrollen aufklappt — und ein Light Mode aus Farbklecksen
+description: Zwei Tage im August, in denen die Startseite von tyfn.online einen Light Mode und ein interaktives 3D-MacBook bekommen hat. Über projizierte DOM-Oberflächen, ein Scharnier an der falschen Stelle und Masken, die ab 2000 Pixeln einfach verschwinden.
+pubDate: 2026-08-27
+lang: de
+tags:
+  - astro
+  - three-js
+  - css
+  - animation
+  - design
+translationKey: macbook-light-mode
+heroImage: /assets/macbook-light-mode-hero.png?v=1
+draft: false
+---
+
+Im Projektbereich dieser Seite stand bis gestern ein iPad. Es war ein
+Mockup aus HTML und CSS, mit Dock, Apps und einem kleinen Snake-Spiel.
+Jetzt steht dort ein MacBook. Es fliegt zugeklappt hinter dem Text mit,
+während du scrollst, landet an seinem Platz und klappt auf. Und der
+Schreibtisch darauf lässt sich bedienen.
+
+Einen Tag vorher hat die Startseite einen Light Mode bekommen. Beides
+zusammen waren zwei Pull Requests, der zweite mit gut 4.500 neuen Zeilen. Hier sind die
+Stellen, an denen es interessant wurde.
+
+## Der Light Mode, der kleckst
+
+Ein Theme-Wechsel ist technisch langweilig: ein Attribut am
+`<html>`-Element, ein paar CSS-Variablen, fertig. Ich wollte, dass er
+aussieht, als würde jemand Farbe auf die Seite werfen.
+
+Der Trick dabei ist die Reihenfolge. Das neue Theme ist sofort aktiv.
+Darüber liegt für einen Moment ein Schleier in der alten Farbe, und in
+diesen Schleier wachsen Löcher in Form von Farbklecksen. Jeder Klecks
+ist ein SVG-Pfad, zufällig gedreht und mit eigenen Spritzern am Rand.
+Jeder dritte startet ohne Verzögerung und wächst besonders schnell,
+damit die Fläche nie wie ein einfarbiger Block wirkt.
+
+Zwei Dinge habe ich dabei gelernt:
+
+- **Zu große Masken verschwinden kommentarlos.** Ab ungefähr 2000 Pixeln
+  Kantenlänge hat der Renderer die Maskenebenen verworfen, und mit ihnen
+  den ganzen Schleier. Die Kleckse sind deshalb in der Größe gedeckelt.
+- **Zufall deckt nie alles ab.** Zwischen den Klecksen bleiben schmale
+  Reste stehen. In den letzten 18 Prozent der Animation wird der
+  Schleier darum zusätzlich ausgeblendet.
+
+Wer im System „Bewegung reduzieren“ eingestellt hat, bekommt den Wechsel
+ohne Farbe an den Wänden.
+
+## Ein echter Bildschirm auf einem 3D-Modell
+
+Das MacBook ist ein 3D-Modell in three.js. Der Schreibtisch darauf ist
+aber keine Textur, sondern normales HTML: Menüleiste mit Uhr und Akku,
+Mitteilungszentrale, ein Fenster mit meinen Projekten und Beiträgen,
+sieben Apps im Dock.
+
+Damit das zusammenpasst, wird die HTML-Fläche in jedem Frame auf das
+Display projiziert. Aus den vier Eckpunkten des Panels entsteht eine
+`matrix3d`, die die Fläche exakt dorthin verzerrt. Die Umkehrung dieser
+Matrix wird ebenfalls gebraucht: Sie rechnet die Position des echten
+Mauszeigers in Koordinaten auf dem kleinen Bildschirm um. Erst dadurch
+wissen die Dock-Symbole, wie weit der Zeiger entfernt ist, und können
+sich vergrößern wie auf einem richtigen Mac.
+
+Die Fläche selbst hat eine feste Größe und wird nur skaliert. Eine
+Media Query in diesem Bereich ist deshalb fast immer ein Fehler, denn
+der Bildschirm im Bildschirm weiß nichts vom Browserfenster. Alles dort
+rechnet mit Container-Einheiten.
+
+## Das Scharnier saß in der Mitte
+
+Der schönste Fehler steckte im Modell. Der Deckel drehte sich um seinen
+eigenen Mittelpunkt statt um das Scharnier. Beim Zuklappen landete er
+also mitten im Gehäuse.
+
+Zur Laufzeit hängt der Deckel jetzt an einer Gruppe, die auf der echten
+Scharnierlinie sitzt. Dazu kommen ein paar Millimeter Hub beim
+Schließen, weil er sonst immer noch leicht im Gehäuse steckt. Das sieht
+niemand, solange es stimmt.
+
+Ähnlich unauffällig ist die Farbe. Im Dark Mode ist das MacBook Space
+Black, im Light Mode Silber. Dabei reicht es nicht, das Gehäuse
+umzufärben. Ein fast schwarzer Laptop auf einer fast schwarzen Seite
+braucht Licht an den Kanten, ein silberner nicht. Die Lichter wechseln
+deshalb mit.
+
+## Was beim Umzug liegen geblieben war
+
+Beim Bauen kamen ein paar Fehler ans Licht, die ich mir beim Übertragen
+vom iPad eingehandelt hatte:
+
+- Die Stile der App-Fenster waren nie mitgekommen, alle sieben Fenster
+  erschienen ungestaltet.
+- Ein nicht geschlossener `@media`-Block schluckte jede Regel danach.
+- Die Regeln für den Light Mode zeigten noch auf die alten Klassennamen
+  des iPads. Die Überschrift war im hellen Theme schlicht unsichtbar.
+
+Der dritte Punkt ist typisch für zwei große Änderungen in zwei Tagen.
+Jede für sich war fertig, erst zusammen waren sie kaputt.
+
+Geprüft habe ich deshalb nur noch gegen den echten Build. Der
+Entwicklungsserver hat mir an diesem Tag mehr als einmal veraltetes CSS
+ausgeliefert, und wer gegen einen veralteten Stand testet, repariert
+Dinge, die längst funktionieren.
+
+## Fazit
+
+Braucht eine Portfolio-Seite ein MacBook, das durch den Text fliegt?
+Nein. Aber sie soll zeigen, woran ich Freude habe, und das sind genau
+solche Übergänge zwischen Entwicklung und Gestaltung. Schon die
+[404-Seite](/de/blog/lost-in-space-404/) ist aus dieser Ecke gekommen.
+
+Am besten probierst du es selbst aus: [Startseite](/de/) öffnen, nach
+unten scrollen und danach oben einmal das Theme wechseln.
