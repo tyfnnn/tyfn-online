@@ -8,6 +8,8 @@ import {
   postHref,
   formatDate,
   formatReadingTime,
+  heroSrcset,
+  heroVariant,
 } from '../../lib/blog';
 
 interface Props {
@@ -66,14 +68,24 @@ const rssHref = getRelativeLocaleUrl(lang, '/rss.xml');
       {posts.length === 0 && (
         <div class="blog-empty" data-scramble>{t('blog.index.empty')}</div>
       )}
-      {posts.map((post) => {
+      {posts.map((post, index) => {
         const href = postHref(lang, post);
-        const heroStyle = post.data.heroImage
-          ? `background-image: url('${post.data.heroImage}');`
-          : '';
         return (
           <a href={href} class="project-card" data-date={post.data.pubDate.toISOString()}>
-            <div class="project-image" style={heroStyle}></div>
+            <div class="project-image">
+              {post.data.heroImage && (
+                <img
+                  class="project-image_img"
+                  src={heroVariant(post.data.heroImage, 800)}
+                  srcset={heroSrcset(post.data.heroImage)}
+                  sizes="(max-width: 700px) 92vw, 400px"
+                  alt=""
+                  loading={index < 3 ? 'eager' : 'lazy'}
+                  fetchpriority={index === 0 ? 'high' : undefined}
+                  decoding="async"
+                />
+              )}
+            </div>
             <div class="project-content">
               <h3 class="project-title" data-scramble>{post.data.title}</h3>
               <div class="post-meta">

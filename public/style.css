@@ -10300,7 +10300,7 @@ a {
 }
 @font-face {
   font-family: 'Aileron';
-  src: url('https://cdn.prod.website-files.com/675f1f0e41c3cbd6e1800581/675f2c7241c3cbd6e189ebae_Aileron-Black.ttf') format('truetype'), url('https://cdn.prod.website-files.com/675f1f0e41c3cbd6e1800581/675f2ca1bac7fb86b6dea148_Aileron-Heavy.ttf') format('truetype');
+  src: url('/assets/fonts/aileron-black.woff2') format('woff2');
   font-weight: 900;
   font-style: normal;
   font-display: swap;
@@ -10314,7 +10314,7 @@ a {
 }
 @font-face {
   font-family: 'Aileron';
-  src: url('https://cdn.prod.website-files.com/675f1f0e41c3cbd6e1800581/675f2c91cf546772e85d2648_Aileron-Bold.ttf') format('truetype');
+  src: url('/assets/fonts/aileron-bold.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -10328,7 +10328,7 @@ a {
 }
 @font-face {
   font-family: 'Aileron';
-  src: url('https://cdn.prod.website-files.com/675f1f0e41c3cbd6e1800581/675f2cc84cd1b3aa75a07fe2_Aileron-Thin.ttf') format('truetype');
+  src: url('/assets/fonts/aileron-thin.woff2') format('woff2');
   font-weight: 100;
   font-style: normal;
   font-display: swap;

@@ -21,11 +21,6 @@ const i18nStrings = {
 
 const initialMessage = t('chat.initial_message');
 ---
-<link
-  rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@n8n/chat@0.45/dist/style.css"
-/>
-
 <style is:inline>
   /* Cosmetic-only customization. Library defaults handle all layout, flex,
      overflow, anchoring and scrolling. The only library-internal value we
@@ -376,17 +371,41 @@ const initialMessage = t('chat.initial_message');
 <div id="n8n-chat" class="chat-host"></div>
 
 <script type="module" define:vars={{ webhookUrl, i18nStrings, initialMessage }}>
-  import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat@0.45/dist/chat.bundle.es.js';
+  /* The widget (script, stylesheet and its request to n8n) waits until the page
+     has loaded and the browser is idle, so it never competes with the content. */
+  const CDN = 'https://cdn.jsdelivr.net/npm/@n8n/chat@0.45/dist';
 
-  createChat({
-    webhookUrl,
-    target: '#n8n-chat',
-    mode: 'window',
-    showWelcomeScreen: false,
-    defaultLanguage: 'en',
-    initialMessages: [initialMessage],
-    i18n: { en: i18nStrings },
-  });
+  async function startChat() {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = `${CDN}/style.css`;
+    /* in <head>, so the overrides above keep winning; without the stylesheet
+       the widget would flash unstyled */
+    const styled = new Promise((resolve) => {
+      css.onload = css.onerror = resolve;
+    });
+    document.head.append(css);
+    const [{ createChat }] = await Promise.all([
+      import(/* @vite-ignore */ `${CDN}/chat.bundle.es.js`),
+      styled,
+    ]);
+    createChat({
+      webhookUrl,
+      target: '#n8n-chat',
+      mode: 'window',
+      showWelcomeScreen: false,
+      defaultLanguage: 'en',
+      initialMessages: [initialMessage],
+      i18n: { en: i18nStrings },
+    });
+  }
+
+  const whenIdle = () =>
+    'requestIdleCallback' in window
+      ? requestIdleCallback(startChat, { timeout: 3000 })
+      : setTimeout(startChat, 1000);
+  if (document.readyState === 'complete') whenIdle();
+  else window.addEventListener('load', whenIdle, { once: true });
 
   /* Keep .chat-layout pinned at scrollTop=0 even if the library
      programmatically scrolls it. CSS `overflow: hidden` should already

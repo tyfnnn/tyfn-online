@@ -63,6 +63,10 @@ twice, so that block is gone. Don't reintroduce a second centred heading stack
 here. It has three parts that are easy to
 break independently:
 
+The scene code lives in `src/scripts/macbook-scene.ts`. `MacBookDock.astro` only
+imports it on the first scroll (or when `#projects` is already in view), so
+three.js and the model cost nothing on page load. Keep it that way.
+
 **1. The 3D model.** `macbook-ultra.glb` is loaded with `GLTFLoader` +
 `MeshoptDecoder`. The finish follows the page theme — Space Black under the
 dark palette, Silver under `html[data-theme="light"]` — retinted in place by a
@@ -134,10 +138,12 @@ The Zentrik and Stellar detail pages contain lots of structural HTML markup per 
 
 Everything in `public/` is served at the same URL path:
 
-- `public/style.css` — the Webflow-generated stylesheet (unchanged from the export; contains no relative `url()` references, only data URIs and absolute Cloudinary URLs, so no rewrites were needed)
+- `public/style.css` — the Webflow-generated stylesheet (from the export; the three Aileron weights in use were pointed at self-hosted WOFF2 subsets in `public/assets/fonts/`). Bump the `?v=` in `BaseLayout.astro` when it changes
 - `public/javascript/` — jQuery, `webflow.*.js`, GSAP, ScrollTrigger, SplitType, Lenis. Filenames must stay stable because `BaseLayout.astro` references them by exact name, including the integrity hash on jQuery.
 - `public/assets/` — images, SVGs, Lottie JSON animations, and the hero video (`screen-record.mp4` + `.webm` fallback)
 - `public/models/macbook-ultra.glb` — the meshopt-compressed MacBook used by `MacBookDock.astro` (the only reason `three` is a runtime dependency)
+- `public/assets/<slug>-hero.png` — full-size blog heroes (2400px). Never use them directly in a page: `src/pages/assets/hero/[file].webp.ts` renders small WebPs at build time, linked through `heroVariant()` / `heroSrcset()` in `src/lib/blog.ts`. RSS and Open Graph keep the original.
+- `/assets/*` and `/models/*` are served as immutable for a year, so a changed file needs a new name or a new `?v=`
 - `public/portfolio/projects/stellar-horizon.pdf` — downloadable project PDF
 
 External assets (hero video, mockup images, some Lottie JSON) also load from Cloudinary — those URLs are absolute and hardcoded in the components.

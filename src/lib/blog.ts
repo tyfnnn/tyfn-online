@@ -70,6 +70,37 @@ export function formatDate(date: Date, lang: Lang): string {
   });
 }
 
+/** Widths rendered by src/pages/assets/hero/[file].webp.ts at build time. */
+export const HERO_WIDTHS = [480, 800, 1200, 1600] as const;
+export type HeroWidth = (typeof HERO_WIDTHS)[number];
+
+const RASTER_HERO = /^\/assets\/([^/?]+)\.(png|jpe?g|webp)(\?.*)?$/i;
+
+/** File name of a hero without folder and extension, or undefined if it cannot be resized. */
+export function heroName(heroImage: string | undefined): string | undefined {
+  return heroImage?.match(RASTER_HERO)?.[1];
+}
+
+/**
+ * URL of a small WebP rendition. The poster PNGs are 2400px wide and up to
+ * 1.6 MB, so pages must never use them directly. Heroes that cannot be resized
+ * (SVG, external URLs) are returned as they are.
+ */
+export function heroVariant(
+  heroImage: string | undefined,
+  width: HeroWidth,
+): string | undefined {
+  const name = heroName(heroImage);
+  if (!name) return heroImage;
+  const query = heroImage!.match(RASTER_HERO)?.[3] ?? '';
+  return `/assets/hero/${name}-${width}.webp${query}`;
+}
+
+export function heroSrcset(heroImage: string | undefined): string | undefined {
+  if (!heroName(heroImage)) return undefined;
+  return HERO_WIDTHS.map((w) => `${heroVariant(heroImage, w)} ${w}w`).join(', ');
+}
+
 const HERO_MIME_TYPES: Record<string, string> = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',

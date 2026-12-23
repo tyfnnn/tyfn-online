@@ -16,6 +16,7 @@
   "dependencies": {
     "@astrojs/mdx": "^4.3.14",
     "@astrojs/rss": "^4.0.18",
+    "sharp": "^0.34.5",
     "three": "^0.180.0"
   }
 }
