@@ -1,0 +1,98 @@
+---
+import type { Lang } from '../../i18n/t';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const de = lang === 'de';
+
+const apps = [
+  {
+    name: 'Kilolift',
+    icon: 'kilolift',
+    href: de ? 'https://kilolift.app/' : 'https://kilolift.app/en/',
+    text: de ? 'Workout-Tracker und Trainingstagebuch für iPhone und Android.' : 'Workout tracker and gym log for iPhone and Android.',
+  },
+  {
+    name: 'Shutterloop',
+    icon: 'shutterloop',
+    href: de ? 'https://shutterloop.vortex-labs.de/' : 'https://shutterloop.vortex-labs.de/en/',
+    text: de ? 'Intervalometer und Fernauslöser für Kameras per Bluetooth.' : 'Intervalometer and Bluetooth remote for cameras.',
+  },
+  {
+    name: 'Shadr',
+    icon: 'shadr',
+    href: 'https://shadr.vortex-labs.de/',
+    text: de ? 'Musikreaktive Shader-Effekte für Fotos, Videos und Kamera.' : 'Music-reactive shader effects for photos, videos and camera.',
+  },
+  {
+    name: 'LimitTracker',
+    icon: 'limittracker',
+    href: de ? 'https://limittracker.vortex-labs.de/de/' : 'https://limittracker.vortex-labs.de/',
+    text: de ? 'KI-Limits von Claude, Codex, Copilot und Cursor im Blick.' : 'AI usage limits for Claude, Codex, Copilot and Cursor.',
+  },
+];
+---
+<section class="more-apps" aria-labelledby="more-apps-title">
+  <h2 id="more-apps-title" class="more-apps__title">
+    {de ? 'Weitere Apps von' : 'More apps from'} <a href="https://vortex-labs.de/">Vortex Labs</a>
+  </h2>
+  <ul class="more-apps__list">
+    {apps.map((app) => (
+      <li>
+        <a class="more-apps__card" href={app.href}>
+          <img src={`/portfolio/apps/${app.icon}.jpg`} alt="" width="56" height="56" loading="lazy" />
+          <span>
+            <strong>{app.name}</strong>
+            <span class="more-apps__text">{app.text}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .more-apps { margin-top: 4rem; }
+  .more-apps__title {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    line-height: 1.2;
+    margin: 0 0 1.5rem;
+    color: var(--text-light, #e6e6dd);
+  }
+  .more-apps__title a { color: var(--accent-color, #db4a2b); }
+  .more-apps__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 1rem;
+  }
+  .more-apps__card {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    height: 100%;
+    padding: 1rem;
+    border: 1px solid var(--border-color, #4a4a4a);
+    border-radius: 12px;
+    background: var(--card-bg, #1f1f23);
+    color: var(--text-light, #e6e6dd);
+    text-decoration: none;
+    transition: border-color 0.3s ease;
+  }
+  .more-apps__card:hover { border-color: var(--accent-color, #db4a2b); }
+  .more-apps__card img { border-radius: 13px; flex: none; }
+  .more-apps__text {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--text-dim, #b5b5b8);
+  }
+</style>

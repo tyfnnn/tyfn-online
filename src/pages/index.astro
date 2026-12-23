@@ -16,7 +16,7 @@ import {
   PERSON_NAME,
   PERSON_JOB_TITLE,
   PERSON_EMAIL,
-  SOCIAL_LINKS,
+  SOCIAL_LINKS, STUDIO,
 } from '../i18n/site';
 
 const lang = 'en';
@@ -33,6 +33,7 @@ const jsonLd = [
     url: `${SITE_URL}/`,
     image: `${SITE_URL}/assets/tyfn-ilkr-profile.jpeg`,
     email: PERSON_EMAIL,
+    worksFor: STUDIO,
     sameAs: SOCIAL_LINKS.map((s) => s.url),
   },
   {
