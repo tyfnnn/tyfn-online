@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>shadr-shared-ui</title>
+  <link rel="stylesheet" href="hero-base.css">
+  <style>
+    :root { --bg:#0A0B08;--ink:#F6FBE9;--dim:#93998A;--accent:#C6FF3A }
+    h1 { top: 104px; font-size: 92px; }
+    .c { position: absolute; right: 56px; top: 122px; width: 250px; z-index: 5; font: 500 16px/1.6 var(--mono); color: var(--dim); text-align: right; }
+    .c b { color: var(--accent); font-weight: 700; }
+    .web { position: absolute; left: 190px; top: 334px; width: 820px; border-radius: 14px; border: 1.5px solid #33352e; border-top-width: 26px; }
+    .phone { position: absolute; top: 398px; width: 252px; border-radius: 34px; border: 6px solid #26282280; border-color: #2a2c26; box-shadow: 0 24px 70px rgba(0,0,0,.65); }
+    .ios { left: 92px; } .android { right: 92px; }
+    .poster::after { content: ''; position: absolute; inset: 0; z-index: 4; background: linear-gradient(0deg, #0A0B08 7%, rgba(10,11,8,.75) 12%, transparent 24%); }
+  </style>
+</head>
+<body>
+  <script>if(location.search.includes('export'))document.documentElement.classList.add('export');</script>
+  <article class="poster">
+    <header class="top"><span><b>№ 19</b> — SHADR</span><span>iOS · Android · Web</span></header>
+    <h1>One UI.<br><em>Three platforms.</em></h1>
+    <p class="c"><b>84%</b> shared on phones<br><b>85%</b> shared on the web</p>
+    <img class="web" src="img/shadr-riso-web.jpg" alt="">
+    <img class="phone ios" src="img/shadr-riso-ios.jpg" alt="">
+    <img class="phone android" src="img/shadr-riso-android.jpg" alt="">
+    <footer class="bottom"><span>tyfn<i>/</i>online</span><span>Compose Multiplatform · Kotlin/Wasm</span></footer>
+  </article>
+</body>
+</html>
