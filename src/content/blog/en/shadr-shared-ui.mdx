@@ -1,0 +1,137 @@
+---
+title: "One UI for iOS, Android and the web: what Shadr shares and what it doesn't"
+description: Shadr now runs in the browser, too. I counted how much code iOS, Android and the web share, what has to stay native, and why the shared interface is a deliberate choice here.
+pubDate: 2026-12-24
+lang: en
+tags:
+  - kotlin
+  - kmp
+  - compose-multiplatform
+  - webassembly
+  - on-device-ml
+  - shadr
+translationKey: shadr-shared-ui
+heroImage: /assets/shadr-shared-ui-hero.png?v=1
+draft: false
+---
+
+The picture above shows the same photo with the same look three times: in
+the browser, on an iPhone, on Android. Three real screenshots, one
+interface.
+
+Until now, [Shadr](/blog/shadr-launch/) was an app for iOS and Android.
+Since yesterday it also runs
+[in the browser](https://studio.vortex-labs.de/). It was my first time
+with WebAssembly, and a good reason to sit down and count how much I
+really share.
+
+## Sharing the UI is a decision
+
+Shadr is built with Kotlin and Compose Multiplatform. That lets you share
+the interface as well, but it doesn't force you to. In
+[Kilolift](/blog/kilolift-six-weeks/) it's native on each platform, and
+that's just as deliberate. More on Kilolift another time.
+
+For Shadr, everything spoke for sharing. The app is a canvas with dials.
+It has a visual language of its own, and nobody expects it to look like
+their phone's settings. A look should be the same look everywhere, and so
+should the dial that goes with it.
+
+## iOS and Android: 84 percent
+
+I counted the state right before the web version, and only lines I
+maintain myself. Tests, comments and generated files are left out.
+
+About 11,700 lines are shared. On top of that come roughly 2,200 lines
+just for iOS and about as many just for Android. So in each of the two
+apps, **84 percent** of the code is shared. Taken together, almost three
+quarters of all the code exists only once.
+
+What's shared is the interface, all 57 looks including their shaders, the
+drawing logic, the music analysis, presets, history and undo. In short:
+everything that makes Shadr Shadr.
+
+## What has to stay native
+
+What's left is whatever talks to the hardware or the operating system:
+
+- **Graphics.** Metal draws on iOS, OpenGL ES on Android. I write the
+  shaders once, a script translates them.
+- **Camera and microphone.** Live picture, recording, permissions. On iOS
+  that's the biggest single chunk after graphics.
+- **Video.** Reading clips frame by frame and writing an MP4 with sound at
+  the end. Every system has its own encoders for that.
+- **Machine learning.** More on that in a moment.
+- **Small things that add up.** Picking files, saving, sharing, and coping
+  with a device that's getting too warm.
+
+The border between the two is surprisingly narrow. The shared code asks
+the platform for something in 16 places, such as "open the camera" or
+"give me a surface to draw on". It has no idea how that's done.
+
+## Detecting without sharing
+
+Shadr finds people, faces, poses and objects in the picture and estimates
+what's in front and what's behind. That way a look can hit only the
+background, or leave a face alone. All of it happens on the device, and no
+picture is uploaded.
+
+This is where the platforms differ most. On the iPhone, the system
+already brings a lot of it along. On Android, the app has to supply it
+itself. So all that's shared is the question: where are the people in
+this picture? And everything that comes after the answer.
+
+## And then the web
+
+The browser runs the same Kotlin code, compiled to WebAssembly. About 85
+percent of the web app is shared, too.
+
+![Shadr in the browser: presets as previews on the left, the rose in the riso look in the middle, the dials on the right](/assets/shadr-studio-web.webp)
+
+It took the very latest tools to get there. In the browser, Shadr draws
+straight into Compose's own graphics surface, so that buttons can sit on
+top of the picture. That needed Compose Multiplatform 1.13, which only
+came out on December 1.
+
+The shaders, of all things, were the easiest part. The browser speaks the
+same language as Android, so it runs the very same files.
+
+The work was in three other places:
+
+- **Browser code.** Files, camera, sound, storage and video export go
+  through the browser's own interfaces. That's about 2,400 lines, nearly
+  half of them JavaScript. You can't do entirely without it yet.
+- **Waiting.** A phone hands you a video frame right away, a browser
+  eventually. The shared code had to learn to wait, and on every platform.
+  Afterwards I checked the exports on iOS and Android against the state
+  before.
+- **Big screens.** A phone interface in a browser window isn't a web app
+  yet. On a computer there are three columns, keyboard shortcuts, presets
+  as previews and values you can type in. That's shared code as well. It
+  only switches on with a mouse and keyboard.
+
+There's a price, too. The browser loads just under 5 MB before the first
+picture appears. For a tool I think that's fine, for an ordinary website it
+would be too much. And Compose on the web is still officially in beta.
+
+## What I take with me
+
+I work alone, I care about a good interface, and I don't want to build
+every feature from scratch for every platform. That's exactly why I find
+this so incredibly exciting: a new look is one shader and a few dials, and
+it's there everywhere.
+
+In other projects I've already built apps for iOS, Android, desktop and
+the web. They're still in development, and each one teaches me new ways of
+doing things. What Shadr taught me about the web now goes into them.
+
+## Closing
+
+In the end, the percentage isn't what matters most. What matters is where
+the border runs. Share what makes your app your app. Keep native what
+belongs to the device. And decide anew for every app which side the
+interface is on.
+
+Shadr is free [in the browser](https://studio.vortex-labs.de/), on the
+[App Store](https://apps.apple.com/app/id6825495031) and on
+[Google Play](https://play.google.com/store/apps/details?id=de.vortexlabs.shadr).

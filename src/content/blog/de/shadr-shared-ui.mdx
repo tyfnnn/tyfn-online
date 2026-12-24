@@ -1,0 +1,139 @@
+---
+title: "Eine Oberfläche für iOS, Android und Web: was Shadr teilt und was nicht"
+description: Shadr läuft jetzt auch im Browser. Ich habe nachgezählt, wie viel Code sich iOS, Android und Web teilen, was nativ bleiben muss und warum die gemeinsame Oberfläche hier Absicht ist.
+pubDate: 2026-12-24
+lang: de
+tags:
+  - kotlin
+  - kmp
+  - compose-multiplatform
+  - webassembly
+  - on-device-ml
+  - shadr
+translationKey: shadr-shared-ui
+heroImage: /assets/shadr-shared-ui-hero.png?v=1
+draft: false
+---
+
+Das Titelbild zeigt dreimal dasselbe Foto mit demselben Look: im Browser,
+auf dem iPhone, auf Android. Drei echte Bildschirmaufnahmen, eine
+Oberfläche.
+
+[Shadr](/de/blog/shadr-launch/) gab es bisher für iOS und Android. Seit
+gestern läuft die App auch
+[im Browser](https://studio.vortex-labs.de/). Für mich war es das erste
+Mal mit WebAssembly, und ein guter Anlass, einmal ehrlich nachzuzählen,
+wie viel ich dabei wirklich teile.
+
+## Geteilte Oberfläche ist eine Entscheidung
+
+Shadr ist mit Kotlin und Compose Multiplatform gebaut. Damit lässt sich
+auch die Oberfläche teilen, man muss es aber nicht. Bei
+[Kilolift](/de/blog/kilolift-six-weeks/) ist sie auf jeder Plattform
+nativ, und auch das ist Absicht. Zu Kilolift später mehr.
+
+Bei Shadr sprach alles fürs Teilen. Die App ist eine Leinwand mit
+Reglern. Sie hat eine eigene Bildsprache, und niemand erwartet, dass sie
+aussieht wie die Einstellungen seines Telefons. Ein Look soll überall
+derselbe Look sein, und der Regler dazu auch.
+
+## iOS und Android: 84 Prozent
+
+Gezählt habe ich den Stand direkt vor der Web-Version, und nur Zeilen,
+die ich selbst pflege. Tests, Kommentare und automatisch erzeugte
+Dateien sind nicht dabei.
+
+Geteilt sind rund 11.700 Zeilen. Dazu kommen etwa 2.200 Zeilen nur für
+iOS und noch einmal so viele nur für Android. In jeder der beiden Apps
+sind damit **84 Prozent** gemeinsamer Code. Legt man beide zusammen, gibt
+es knapp drei Viertel des gesamten Codes nur einmal.
+
+Zum gemeinsamen Teil gehören die Oberfläche, alle 57 Looks samt ihren
+Shadern, die Zeichenlogik, die Analyse der Musik, Presets, Verlauf und
+Rückgängig. Kurz: alles, was Shadr zu Shadr macht.
+
+## Was nativ bleiben muss
+
+Übrig bleibt, was mit der Hardware oder dem Betriebssystem spricht:
+
+- **Grafik.** Auf iOS zeichnet Metal, auf Android OpenGL ES. Die Shader
+  schreibe ich einmal, ein Skript übersetzt sie.
+- **Kamera und Mikrofon.** Live-Bild, Aufnahme, Berechtigungen. Auf iOS
+  ist das der größte einzelne Brocken nach der Grafik.
+- **Video.** Clips Bild für Bild lesen und am Ende ein MP4 mit Ton
+  schreiben. Dafür hat jedes System seine eigenen Encoder.
+- **Maschinelles Lernen.** Dazu gleich mehr.
+- **Kleinkram mit Gewicht.** Dateiauswahl, Speichern, Teilen und der
+  Umgang mit einem Gerät, das zu warm wird.
+
+Die Grenze dazwischen ist erstaunlich schmal. Der gemeinsame Code
+verlangt an 16 Stellen etwas von der Plattform, zum Beispiel „öffne die
+Kamera“ oder „gib mir eine Zeichenfläche“. Wie das geht, weiß er nicht.
+
+## Erkennen, ohne zu teilen
+
+Shadr findet Personen, Gesichter, Körperhaltungen und Objekte im Bild und
+schätzt, was vorne und was hinten liegt. So kann ein Look nur den
+Hintergrund treffen oder ein Gesicht aussparen. Das alles passiert auf
+dem Gerät, kein Bild wird hochgeladen.
+
+Gerade hier unterscheiden sich die Plattformen am stärksten. Auf dem
+iPhone bringt das System vieles schon mit, auf Android liefert die App
+es selbst. Geteilt ist deshalb nur die Frage: Wo sind Personen in diesem
+Bild? Und alles, was nach der Antwort kommt.
+
+## Und dann das Web
+
+Im Browser läuft derselbe Kotlin-Code, übersetzt nach WebAssembly. Auch
+von der Web-App sind rund 85 Prozent geteilt.
+
+![Shadr im Browser: links die Presets als Vorschau, in der Mitte die Rose im Riso-Look, rechts die Regler](/assets/shadr-studio-web.webp)
+
+Möglich wurde das durch den neuesten Stand der Werkzeuge. Shadr zeichnet
+im Browser direkt in die Grafikfläche von Compose, damit die Knöpfe über
+dem Bild liegen können. Dafür brauchte es Compose Multiplatform 1.13, und
+das ist erst am 1. Dezember erschienen.
+
+Am leichtesten waren ausgerechnet die Shader. Der Browser versteht
+dieselbe Sprache wie Android, also laufen dort dieselben Dateien.
+
+Arbeit steckte an drei anderen Stellen:
+
+- **Browser-Code.** Dateien, Kamera, Ton, Speicher und Videoexport laufen
+  über die Schnittstellen des Browsers. Das sind rund 2.400 Zeilen, fast
+  die Hälfte davon JavaScript. Ganz ohne geht es noch nicht.
+- **Warten.** Ein Telefon liefert ein Videobild sofort, ein Browser
+  irgendwann. Der gemeinsame Code musste lernen zu warten, und zwar auf
+  allen Plattformen. Danach habe ich die Exporte auf iOS und Android
+  gegen den alten Stand geprüft.
+- **Große Bildschirme.** Eine Handy-Oberfläche im Browserfenster ist noch
+  keine Web-App. Am Rechner gibt es drei Spalten, Tastenkürzel, Presets
+  als Vorschau und Werte zum Eintippen. Auch das ist geteilter Code, er
+  schaltet sich nur mit Maus und Tastatur ein.
+
+Es gibt auch einen Preis. Der Browser lädt knapp 5 MB, bevor das erste
+Bild erscheint. Für ein Werkzeug finde ich das in Ordnung, für eine
+gewöhnliche Website wäre es zu viel. Und Compose im Web gilt offiziell
+noch als Beta.
+
+## Was ich mitnehme
+
+Ich arbeite allein, lege Wert auf eine gute Oberfläche und möchte nicht
+jedes Feature für jede Plattform von null auf programmieren. Genau
+deshalb finde ich das so unfassbar spannend: Ein neuer Look ist ein
+Shader und ein paar Regler, und er ist überall da.
+
+In anderen Projekten habe ich schon Apps für iOS, Android, Desktop und
+Web gebaut. Sie sind noch in Entwicklung, und bei jedem lerne ich neue
+Wege. Was ich bei Shadr über das Web gelernt habe, wandert jetzt dorthin.
+
+## Fazit
+
+Die Prozentzahl ist am Ende gar nicht das Wichtigste. Wichtiger ist, wo
+die Grenze liegt. Teile, was deine App ausmacht. Lass nativ, was dem
+Gerät gehört. Und entscheide bei jeder App neu, auf welcher Seite die
+Oberfläche steht.
+
+Shadr gibt es kostenlos [im Browser](https://studio.vortex-labs.de/), im
+[App Store](https://apps.apple.com/app/id6825495031) und bei
+[Google Play](https://play.google.com/store/apps/details?id=de.vortexlabs.shadr).
